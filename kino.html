@@ -68,7 +68,7 @@ h2{font:700 17px/1.2 var(--display);margin:24px 0 4px;text-wrap:balance}
 .added{font-size:13px;color:var(--good);font-weight:600;align-self:start}
 .bars{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
 .bar{display:grid;grid-template-columns:minmax(0,120px) 1fr 76px;gap:10px;align-items:center;font-size:13px}
-.bar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .lab{overflow-wrap:anywhere;line-height:1.25}
 .bar .trk{height:12px;background:var(--bg);border-radius:3px;overflow:hidden}
 .bar .fill{height:100%;background:var(--accent);border-radius:3px}
 .bar .val{font:500 12.5px var(--mono);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
@@ -90,11 +90,19 @@ h2{font:700 17px/1.2 var(--display);margin:24px 0 4px;text-wrap:balance}
 .match span{min-width:0;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
 .err{color:var(--bad);font-size:13px}
+.medit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.medit label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);min-width:0}
+.medit .wide{grid-column:1/-1}
+.medit input{font:14px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0;width:100%;box-sizing:border-box}
+.metabox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:16px;font-size:13.5px}
+.metabox .trk{flex:1 1 100%;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}.metabox .fill{display:block;height:100%;background:var(--accent)}
+.itlink{display:block;text-align:center;margin-top:20px;font:600 14px var(--body);color:var(--accent)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:480px){.edit{padding-left:12px}.kpi b{font-size:19px}.bar{grid-template-columns:minmax(0,90px) 1fr 64px}}
 </style>
 <div id="app"><p class="empty">Загружаю фильмы…</p></div>
 <script id="kp-data" type="application/json">__KP_DATA__</script>
+<script id="kp-meta" type="application/json">__KP_META__</script>
 <script id="kp-js">
 (function(){
 const D=JSON.parse(document.getElementById('kp-data').textContent);
@@ -134,6 +142,12 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmt=x=>x.toFixed(1).replace('.',',');
 const cls=r=>r==null?'none':r>=7?'g':r<=4?'b':'';
 const dec=y=>y?Math.floor(y/10)*10:null;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fkey=(t,y)=>String(t||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim()+'|'+(y?String(parseInt(y,10)||''):'');
+let META=null;try{META=JSON.parse(document.getElementById('kp-meta').textContent);}catch(e){}
+const meta=x=>(META&&META.films[fkey(x[0],x[2])])||{};
+const dirs=x=>(meta(x).d||[]).join(', ');
+const fdate=d=>d?String(d).slice(8,10)+'.'+String(d).slice(5,7)+'.'+String(d).slice(0,4):'';
 
 function model(){
   const rs=D.rated.filter(x=>x[4]!=null);
@@ -201,6 +215,14 @@ function addPanel(){
   </form>`;
 }
 
+function meditHTML(x,i){
+  let h=`<div class="medit"><label>Дата просмотра<input type="date" id="ed-date" data-i="${i}" value="${esc(x[5]||'')}"></label>`;
+  if(META){const m=meta(x);h+=`<label>Страна<input id="ed-cty" value="${esc((m.c||[]).join(', '))}" placeholder="например, Франция"></label>
+   <label class="wide">Режиссёр<input id="ed-dir" value="${esc((m.d||[]).join(', '))}" placeholder="${m.t&&!m.q&&!m.m?'Не нашёл автоматически — впишите':'Имя Фамилия'}"></label>
+   <div class="acts wide"><button class="btn" data-act="savemeta" data-i="${i}">Сохранить режиссёра и страну</button></div>`;}
+  return h+'</div>';
+}
+
 function ratedView(M){
   const genres=[...new Set(D.rated.map(x=>x[3]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
   let rows=D.rated.map((x,i)=>[x,i]);
@@ -229,9 +251,9 @@ function ratedView(M){
     const open=UI.open==='r'+i;
     return `<div class="row"><button class="rowbtn" data-open="r${i}" aria-expanded="${open}">
      <span class="score ${cls(x[4])}">${x[4]??'—'}</span>
-     <span class="t"><b>${esc(x[0])}</b><small>${esc([x[1],x[3]].filter(Boolean).join(' · '))}</small></span>
+     <span class="t"><b>${esc(x[0])}</b><small>${esc([x[1],dirs(x),x[3]].filter(Boolean).join(' · '))}</small></span>
      <span class="yr">${x[2]||''}</span></button>
-     ${open?`<div class="edit">${scaleHTML(x[4],'rate',i)}<div class="acts">${x[4]!=null?`<button class="btn" data-act="unrate" data-i="${i}">Убрать оценку</button>`:''}<button class="btn" data-act="towatch" data-i="${i}">Вернуть в «К просмотру»</button></div></div>`:''}</div>`;
+     ${open?`<div class="edit">${scaleHTML(x[4],'rate',i)}${meditHTML(x,i)}<div class="acts">${x[4]!=null?`<button class="btn" data-act="unrate" data-i="${i}">Убрать оценку</button>`:''}<button class="btn" data-act="towatch" data-i="${i}">Вернуть в «К просмотру»</button></div></div>`:''}</div>`;
   }).join('')+'</div>';
   if(rows.length>UI.limit)h+=`<button class="btn more" data-act="more">Показать ещё ${Math.min(200,rows.length-UI.limit)}</button>`;
   return h;
@@ -252,7 +274,7 @@ function watchView(M){
     const open=UI.open==='w'+i;
     return `<div class="row"><button class="rowbtn" data-open="w${i}" aria-expanded="${open}">
      <span class="score pred">${fmt(p)}</span>
-     <span class="t"><b>${esc(x[0])}</b><small>${esc([x[1],x[3]].filter(Boolean).join(' · '))}</small></span>
+     <span class="t"><b>${esc(x[0])}</b><small>${esc([x[1],dirs(x),x[3]].filter(Boolean).join(' · '))}</small></span>
      <span class="yr">${x[2]||''}</span></button>
      ${open?`<div class="edit"><div class="why">${esc(predWhy(M,x))}</div><div class="why">Посмотрели? Поставьте оценку, и фильм перейдёт в «Оценки»:</div>${scaleHTML(null,'watched',i)}<div class="acts"><button class="btn" data-act="seen" data-i="${i}">Посмотрел без оценки</button><button class="btn" data-act="drop" data-i="${i}">Убрать из списка</button></div></div>`:''}</div>`;
   }).join('')+'</div>';
@@ -288,7 +310,52 @@ function statsView(M){
   const y=Object.entries(M.Y).map(([k,v])=>[+k,v[0]/v[1],v[1]]).sort((a,b)=>a[0]-b[0]);
   h+=`<h2>По десятилетиям</h2><p class="lede">Старое кино вы оцениваете выше, но и смотрите его выборочно.</p>`;
   h+=bars(y.map(([k,a,n])=>[`${k}-е`,a-7,`${fmt(a)} · ${n}`]),3);
+  if(META)h+=peopleStats(M);
   return h;
+}
+
+function peopleStats(M){
+  const agg=f=>{const A={};D.rated.forEach(x=>{(meta(x)[f]||[]).forEach(n=>{(A[n]??=[0,0,0]);A[n][2]++;if(x[4]!=null){A[n][0]+=x[4];A[n][1]++;}});});return A;};
+  const withMeta=D.rated.filter(x=>meta(x).t||meta(x).m).length, found=D.rated.filter(x=>(meta(x).d||[]).length).length;
+  let h=metaBox(withMeta,found);
+  const Dr=agg('d'),Cn=agg('c'),k=3,sh=v=>(v[0]+k*M.m)/(v[1]+k);
+  const often=Object.entries(Dr).filter(([n,v])=>v[2]>=2).sort((a,b)=>b[1][2]-a[1][2]||sh(b[1])-sh(a[1])).slice(0,15);
+  if(often.length){const mx=often[0][1][2];
+    h+=`<h2>Режиссёры, которых вы смотрите чаще всего</h2><p class="lede">Сколько фильмов и средняя оценка.</p>`;
+    h+=bars(often.map(([n,v])=>[n,v[2],`${v[2]}${v[1]?' · '+fmt(v[0]/v[1]):''}`]),mx);}
+  const fav=Object.entries(Dr).filter(([n,v])=>v[1]>=3).map(([n,v])=>[n,v[0]/v[1],v[1],sh(v)]).sort((a,b)=>b[3]-a[3]).slice(0,12);
+  if(fav.length){
+    h+=`<h2>Любимые режиссёры</h2><p class="lede">От трёх оценённых фильмов. Порядок учитывает и среднюю оценку, и сколько фильмов вы видели: один шедевр не перевесит пять сильных фильмов.</p>`;
+    h+=bars(fav.map(([n,a,c])=>[n,a-7,`${fmt(a)} · ${c}`]),3);}
+  const cs=Object.entries(Cn).sort((a,b)=>b[1][2]-a[1][2]).slice(0,15);
+  if(cs.length){const mx=cs[0][1][2];
+    h+=`<h2>Страны</h2><p class="lede">Страна производства фильма. У совместных фильмов считается каждая страна.</p>`;
+    h+=bars(cs.map(([n,v])=>[n,v[2],`${v[2]}${v[1]?' · '+fmt(v[0]/v[1]):''}`]),mx);}
+  return h+'<a class="itlink" href="/itogi">Итоги года →</a>';
+}
+
+function metaBox(withMeta,found){
+  const st=META.status||{}, left=metaLeft();
+  if(st.running)return `<div class="metabox" role="status"><span>Ищу режиссёров и страны в Wikidata: ${st.done} из ${st.total||'…'}, найдено ${st.found}. Можно закрыть страницу — поиск идёт на сервере.</span><span class="trk"><span class="fill" style="width:${st.total?Math.round(st.done/st.total*100):0}%"></span></span></div>`;
+  let h=`<div class="metabox"><span>Режиссёр и страна известны для ${found.toLocaleString('ru')} из ${D.rated.length.toLocaleString('ru')} оценённых фильмов.${st.error?` <span class="err">${esc(st.error)}</span>`:''}</span>`;
+  if(left)h+=`<button class="btn pri" data-act="metafill">Найти для ${left.toLocaleString('ru')} ${plural(left,'фильма','фильмов','фильмов')}</button>`;
+  else if(withMeta>found)h+=`<button class="btn" data-act="metaretry">Поискать ненайденные ещё раз</button>`;
+  return h+'</div>';
+}
+let metaPoll=null,metaAuto=null;
+function metaLeft(){const all=new Set(D.rated.concat(D.watch).map(x=>fkey(x[0],x[2])));return [...all].filter(k=>!META.films[k]).length;}
+function autoMeta(delay){if(!META)return;clearTimeout(metaAuto);metaAuto=setTimeout(()=>{if(META.status&&META.status.running)return;const l=metaLeft();if(l>0&&l<=30)metaStart(false);},delay);}
+async function metaStart(retry){
+  try{const r=await fetch('/api/kino/meta/fill'+(retry?'?retry=1':''),{method:'POST'});if(r.ok)META.status=await r.json();}catch(e){}
+  render();metaWatch();
+}
+function metaWatch(){
+  clearTimeout(metaPoll);
+  metaPoll=setTimeout(async()=>{
+    try{const r=await fetch('/api/kino/meta');if(r.ok){const j=await r.json();META.films=j.films;META.status=j.status;}}catch(e){}
+    if(UI.tab==='stats'||!META.status.running)render();
+    if(META.status&&META.status.running)metaWatch();
+  },4000);
 }
 
 function plural(n,a,b,c){const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c;}
@@ -318,6 +385,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.gowatch){UI.tab='watch';UI.wsort='pred';UI.wq='';UI.open='w'+b.dataset.gowatch;UI.limit=Math.max(UI.limit,400);render();setTimeout(()=>{const el=document.querySelector(`[data-open="w${b.dataset.gowatch}"]`);el&&el.scrollIntoView({block:'center'})},0);return;}
   const a=b.dataset.act,i=+b.dataset.i,s=+b.dataset.s;
   if(a==='more'){UI.limit+=200;render();return;}
+  if(a==='metafill'||a==='metaretry'){metaStart(a==='metaretry');return;}
+  if(a==='savemeta'){const x=D.rated[i],sp=v=>v.split(',').map(s=>s.trim()).filter(Boolean);
+    const body={key:fkey(x[0],x[2]),d:sp(document.getElementById('ed-dir').value),c:sp(document.getElementById('ed-cty').value)};
+    fetch('/api/kino/meta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{META.films[body.key]=j.film;toast('Режиссёр и страна сохранены');render();}).catch(()=>{toast('Не получилось сохранить');render();});return;}
   if(a==='addopen'){UI.adding=!UI.adding;render();if(UI.adding){const el=document.getElementById('nf-title');el&&el.focus();}return;}
   if(a==='nfrate'){UI.nf.rate=UI.nf.rate===s?null:s;UI.nf.err='';render();return;}
   if(a==='jump'){const k=b.dataset.k;UI.adding=false;UI.nf={title:'',orig:'',year:'',genre:'',rate:null,err:''};UI.tab=k[0]==='r'?'rated':'watch';UI.q='';UI.wq='';UI.genre='';UI.rf='';UI.sort='date';UI.wsort='list';UI.open=k;const idx=+k.slice(1);UI.limit=Math.max(80,idx+40);render();setTimeout(()=>{const el=document.querySelector(`[data-open="${k}"]`);el&&el.scrollIntoView({block:'center'})},0);return;}
@@ -325,9 +396,9 @@ document.addEventListener('click',e=>{
   if(a==='rate'){D.rated[i][4]=s;changed();return;}
   if(a==='unrate'){D.rated[i][4]=null;changed();return;}
   if(a==='towatch'){const x=D.rated.splice(i,1)[0];D.watch.unshift([x[0],x[1],x[2],x[3]]);UI.open=null;changed();return;}
-  if(a==='watched'||a==='seen'){const x=D.watch.splice(i,1)[0];D.rated.unshift([x[0],x[1],x[2],x[3],a==='watched'?s:null]);UI.open=null;changed();return;}
+  if(a==='watched'||a==='seen'){const x=D.watch.splice(i,1)[0];D.rated.unshift([x[0],x[1],x[2],x[3],a==='watched'?s:null,today()]);UI.open=null;changed();autoMeta(8000);return;}
   if(a==='drop'){D.watch.splice(i,1);UI.open=null;changed();return;}
-  if(a==='addpick'){const p=PICKS[i];D.watch.unshift([p[0],p[1]&&p[1]!==p[0]?p[1]:'',p[2],p[3]]);changed();return;}
+  if(a==='addpick'){const p=PICKS[i];D.watch.unshift([p[0],p[1]&&p[1]!==p[0]?p[1]:'',p[2],p[3]]);changed();autoMeta(8000);return;}
 });
 let tmr;
 document.addEventListener('input',e=>{
@@ -338,6 +409,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='genre'||id==='sort'||id==='wsort'){UI[id]=e.target.value;UI.limit=80;render();}
+  if(id==='ed-date'){const x=D.rated[+e.target.dataset.i];while(x.length<5)x.push(null);x[5]=e.target.value||null;toast(e.target.value?'Дата просмотра: '+fdate(e.target.value):'Дата убрана');changed();}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id!=='nf')return;e.preventDefault();
@@ -347,12 +419,13 @@ document.addEventListener('submit',e=>{
   if(yr&&!(y>=1880&&y<=2035)){F.err='Год — четыре цифры, например 1975';render();return;}
   const row=[t,F.orig.trim(),y||null,F.genre.trim().toLowerCase()];
   if(dest==='watch'){D.watch.unshift(row);UI.tab='watch';UI.wsort='list';UI.wq='';toast(`«${t}» добавлен в «К просмотру»`);}
-  else{D.rated.unshift(row.concat([F.rate]));UI.tab='rated';UI.sort='date';UI.q='';UI.genre='';UI.rf='';toast(F.rate?`«${t}»: оценка ${F.rate}`:`«${t}» добавлен в оценки`);}
+  else{D.rated.unshift(row.concat([F.rate,today()]));UI.tab='rated';UI.sort='date';UI.q='';UI.genre='';UI.rf='';toast(F.rate?`«${t}»: оценка ${F.rate}`:`«${t}» добавлен в оценки`);}
   UI.nf={title:'',orig:'',year:'',genre:'',rate:null,err:''};UI.adding=false;UI.open=null;UI.limit=80;
-  changed();window.scrollTo({top:0});
+  changed();autoMeta(8000);window.scrollTo({top:0});
 });
 
 render();
+if(META){if(META.status&&META.status.running)metaWatch();else autoMeta(0);}
 (async()=>{
   try{
     const c=window.claude;const art=c&&c.use?await c.use('artifact'):null;
