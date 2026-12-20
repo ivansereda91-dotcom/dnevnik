@@ -796,6 +796,91 @@ async def static(req):
     return Response(data, media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
 
 
+# ---------- Привычки: общие отметки для PWA на GitHub Pages и виджета на iPhone ----------
+# Без пароля: виджет не может хранить ключ. Здесь только список привычек и дни отметок,
+# каждое изменение проверяется, а kv_set раз в час кладёт снимок в history.
+PV_ORIGIN = os.environ.get("PV_ORIGIN", "https://ivansereda91-dotcom.github.io")
+PV_LOCK = threading.Lock()
+PV_ID = re.compile(r"^[\w-]{1,40}$")
+PV_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PV_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def pv_cors(resp):
+    resp.headers["Access-Control-Allow-Origin"] = PV_ORIGIN
+    resp.headers["Access-Control-Allow-Methods"] = "GET, PUT, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    resp.headers["Access-Control-Max-Age"] = "86400"
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+def pv_clean_habit(h):
+    if not isinstance(h, dict) or not PV_ID.match(str(h.get("id", ""))):
+        return None
+    name = str(h.get("name", "")).strip()[:80]
+    if not name:
+        return None
+    color = str(h.get("color", ""))
+    done = h.get("done") if isinstance(h.get("done"), list) else []
+    return {"id": h["id"], "name": name, "desc": str(h.get("desc", "") or "").strip()[:120],
+            "emoji": str(h.get("emoji", "") or "")[:16], "color": color if PV_COLOR.match(color) else "#3d6fb6",
+            "done": sorted({d for d in done if isinstance(d, str) and PV_DAY.match(d)})}
+
+
+def pv_get():
+    return kv_get("privychki") or {"v": 0, "habits": []}
+
+
+async def api_privychki(req):
+    if req.method == "OPTIONS":
+        return pv_cors(Response(status_code=204))
+    if req.method == "GET":
+        return pv_cors(JSONResponse(pv_get()))
+    # PUT: список привычек из приложения (порядок, названия, иконки, цвета).
+    # Отметки уже известных привычек остаются серверными: их меняет только /mark.
+    try:
+        d = await req.json()
+        raw = d.get("habits")
+        assert isinstance(raw, list) and len(raw) <= 100
+    except Exception:
+        return pv_cors(JSONResponse({"error": "bad data"}, 400))
+    habits = [h for h in (pv_clean_habit(x) for x in raw) if h]
+    if len({h["id"] for h in habits}) != len(habits):
+        return pv_cors(JSONResponse({"error": "duplicate id"}, 400))
+    with PV_LOCK:
+        cur = pv_get()
+        old = {h["id"]: h for h in cur.get("habits", [])}
+        for h in habits:
+            if h["id"] in old and d.get("full") is not True:  # full — восстановление из копии
+                h["done"] = old[h["id"]]["done"]
+        new = {"v": int(cur.get("v", 0)) + 1, "habits": habits}
+        kv_set("privychki", new)
+    return pv_cors(JSONResponse(new))
+
+
+async def api_privychki_mark(req):
+    if req.method == "OPTIONS":
+        return pv_cors(Response(status_code=204))
+    try:
+        d = await req.json()
+        hid, day, on = str(d.get("id", "")), str(d.get("day", "")), d.get("on")
+        assert PV_ID.match(hid) and PV_DAY.match(day) and isinstance(on, bool)
+    except Exception:
+        return pv_cors(JSONResponse({"error": "bad data"}, 400))
+    with PV_LOCK:
+        cur = pv_get()
+        h = next((x for x in cur.get("habits", []) if x["id"] == hid), None)
+        if h is None:
+            return pv_cors(JSONResponse({"error": "no habit"}, 404))
+        days = set(h["done"])
+        days.add(day) if on else days.discard(day)
+        h["done"] = sorted(days)
+        cur["v"] = int(cur.get("v", 0)) + 1
+        kv_set("privychki", cur)
+    return pv_cors(JSONResponse(cur))
+
+
 init_db()
 try:
     migrate_dates()
@@ -808,6 +893,8 @@ app = Starlette(routes=[
     Route("/api/kino/meta", api_meta, methods=["GET", "PUT"]), Route("/api/kino/meta/fill", api_meta_fill, methods=["POST"]),
     Route("/api/kino/meta/status", api_meta_status), Route("/itogi", itogi, methods=["GET", "POST"]),
     Route("/api/books", api_books), Route("/api/books/{id}", api_book, methods=["PUT", "DELETE"]),
-    Route("/export", export), Route("/import", import_page, methods=["GET", "POST"]),
+    Route("/api/privychki", api_privychki, methods=["GET", "PUT", "OPTIONS"]),
+    Route("/api/privychki/mark", api_privychki_mark, methods=["POST", "OPTIONS"]),
+    Route("/export", export),Route("/import", import_page, methods=["GET", "POST"]),
     Route("/manifest.webmanifest", manifest), Route("/sw.js", sw), Route("/favicon.ico", lambda r: Response(ICONS["icon-192.png"], media_type="image/png")), Route("/static/{name}", static),
 ])
