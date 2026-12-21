@@ -723,6 +723,29 @@ async def export(req):
     return Response(blob, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
+def meta_import(films):
+    """Режиссёры и страны из файла (dnevnik-meta.json): дополняет и исправляет найденное
+    автоматически, но не трогает то, что вы поправили руками в карточке фильма."""
+    if not isinstance(films, dict):
+        return 0
+    clean = lambda v: [s.strip()[:80] for s in (v if isinstance(v, list) else []) if isinstance(s, str) and s.strip()][:4]
+    n = 0
+    with META_LOCK:
+        cur = kv_get("kino_meta") or {}
+        f = cur.setdefault("films", {})
+        for key, v in films.items():
+            key = str(key)[:300]
+            if "|" not in key or not isinstance(v, dict) or (f.get(key) or {}).get("m") == 1:
+                continue
+            rec = {"d": clean(v.get("d")), "c": clean(v.get("c")), "m": 2, "t": int(time.time())}
+            if isinstance(v.get("q"), str) and re.fullmatch(r"Q\d+", v["q"]):
+                rec["q"] = v["q"]
+            f[key] = rec  # пустые списки — убрать ошибочно найденное
+            n += 1
+        kv_put("kino_meta", cur)
+    return n
+
+
 @guard
 async def import_page(req):
     msg = ""
@@ -744,11 +767,12 @@ async def import_page(req):
                     if b and re.fullmatch(r"[\w-]{1,64}", bid):
                         c.execute("INSERT OR REPLACE INTO books VALUES(?,?,?)", (bid, json.dumps(b, ensure_ascii=False), time.time()))
                         nb += 1
-            msg = f'<p class="sub" style="margin:0;color:#8fd19e">Готово: фильмов с оценкой {nk}, книг {nb}. <a href="/" style="color:inherit">На главную</a></p>'
+            nm = meta_import((d.get("kino_meta") or {}).get("films")) if d.get("meta_only") else 0
+            msg = f'<p class="sub" style="margin:0;color:#8fd19e">Готово: фильмов с оценкой {nk}, книг {nb}, режиссёров и стран {nm}. <a href="/" style="color:inherit">На главную</a></p>'
         except Exception:
-            msg = '<p class="err">Не похоже на файл дневников. Нужен dnevnik-import.json.</p>'
+            msg = '<p class="err">Не похоже на файл дневников. Нужна копия (dnevnik-….json) или файл dnevnik-meta.json.</p>'
     return HTMLResponse(f"""<!doctype html><html lang="ru"><head>{HEAD}<title>Импорт — Дневники</title>{PAGE_CSS}</head><body>
-<h1>Импорт</h1><p class="sub">Файл заменит фильмы целиком и добавит/обновит книги</p>
+<h1>Импорт</h1><p class="sub">Копия дневников заменит фильмы целиком и добавит/обновит книги. Файл с режиссёрами и странами (dnevnik-meta) только дополнит их.</p>
 <form method="post" enctype="multipart/form-data"><input type="file" name="file" accept=".json,application/json" required>
 <button>Загрузить</button>{msg}</form><p class="foot"><a href="/">← Назад</a></p></body></html>""")
 
