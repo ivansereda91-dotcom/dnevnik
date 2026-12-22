@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3fd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="В дорогу">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<title>В дорогу</title>
+<style>
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(/static/onest-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(/static/onest-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+/* Кобальтовая лента, белая полка с вещами, коралловый чемодан */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#10163a,#eef0ff);--mut:light-dark(#5a608a,#a5abd6);--line:light-dark(#dfe2f5,#2a3266);--soft:light-dark(#eef0ff,#1a2150);--blue:light-dark(#1f3fd6,#1a2f9e);--coral:#ff6b4a;--link:light-dark(#1f3fd6,#a9b8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.in{max-width:760px;margin:0 auto;padding-inline:18px}
+h1{font-weight:800;font-size:clamp(32px,9vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+h2{font-weight:800;font-size:20px;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:600;background:var(--soft);color:var(--ink)}
+button.go{background:var(--coral);color:#2a0b03}button.bare{background:none;color:var(--link);padding-inline:6px}button.del{color:light-dark(#b3261e,#ff9d92)}
+input,select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+label.f{display:block;font-weight:600;font-size:14px;margin-top:14px}label.f>*{margin-top:4px;font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>label{flex:1 1 130px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 0;overflow:hidden}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) clamp(118px,34vw,210px);gap:14px;align-items:end}
+.txt{padding-bottom:26px;align-self:center}.txt p{margin:8px 0 0;color:#dfe5ff}
+.top .bare{color:#fff;padding:0;min-height:44px}
+.top .big{font-weight:800;font-size:22px;color:#fff}
+.top svg{display:block;width:100%;height:auto}#lvl{transition:transform .5s}
+</style>
+<header class="top"><div class="in">
+<div class="txt"><button class="bare" id="back" hidden>← Все поездки</button><h1 id="ttl">В дорогу</h1><p id="sub">Соберите чемодан и ничего не забудьте.</p><p class="big" id="cnt"></p></div>
+<svg viewBox="0 0 200 230" role="img" aria-label="Чемодан, который заполняется по мере сборов">
+<defs><clipPath id="c"><rect x="22" y="62" width="156" height="150" rx="20"/></clipPath></defs>
+<path d="M70 64V22a10 10 0 0 1 10-10h40a10 10 0 0 1 10 10v42" fill="none" stroke="#cfd7ff" stroke-width="9"/>
+<ellipse cx="100" cy="226" rx="92" ry="6" fill="#0b1a6b" opacity=".5"/>
+<circle cx="52" cy="217" r="9" fill="#0b1240"/><circle cx="148" cy="217" r="9" fill="#0b1240"/>
+<g clip-path="url(#c)"><rect x="22" y="62" width="156" height="150" fill="#16298f"/>
+<g id="lvl" style="transform:translateY(150px)"><rect x="22" y="62" width="156" height="160" fill="#ff6b4a"/><rect x="142" y="62" width="36" height="160" fill="#e04e2e"/><rect x="22" y="62" width="156" height="5" fill="#ffc2b2"/></g>
+<g stroke="#0b1240" stroke-opacity=".22" stroke-width="5"><path d="M54 62v150M85 62v150M116 62v150M147 62v150"/></g></g>
+<rect x="22" y="62" width="156" height="150" rx="20" fill="none" stroke="#cfd7ff" stroke-width="5"/>
+<path d="M128 40l14 26" stroke="#fff" stroke-width="3"/><g transform="rotate(14 146 88)"><rect x="128" y="64" width="38" height="54" rx="7" fill="#fff"/><circle cx="147" cy="73" r="4" fill="#1f3fd6"/><text id="pct" x="147" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#10163a">0%</text></g>
+</svg></div></header>
+
+<style>
+main{padding-block:22px calc(90px + env(safe-area-inset-bottom))}
+#msg{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.trip{display:grid;width:100%;text-align:start;gap:2px;background:none;border-bottom:1.5px solid var(--line);border-radius:0;padding:16px 0;font-weight:400}
+.trip b{font-size:20px;font-weight:800;overflow-wrap:anywhere}.trip span{color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral)}
+#new{border-top:0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips label{position:relative}.chips input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
+.chips span{display:block;padding:10px 14px;border-radius:22px;background:var(--soft);font-weight:500}
+.chips input:checked+span{background:var(--blue);color:#fff}.chips input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+</style>
+<main class="in">
+<p id="msg" role="status">Загружаю поездки…</p>
+<form id="login" hidden><h2>Вход для семьи</h2>
+<label class="f">Семейный пароль<input type="password" id="pw" required autocomplete="current-password"></label>
+<p id="pwE" role="alert"></p><button class="go">Войти</button></form>
+<section id="home" hidden>
+<button class="go" id="mk">Новая поездка</button>
+<div id="trips"></div>
+<p id="inst" hidden><b>Иконка на экран «Домой».</b> <span id="how"></span></p>
+<button class="bare" id="inv">Позвать семью</button>
+</section>
+
+<form id="new" hidden>
+<h2>Новая поездка</h2>
+<label class="f">Куда едем<input id="nName" required maxlength="60" autocomplete="off" placeholder="Например, Венеция"></label>
+<div class="row"><label class="f">Выезд<input type="date" id="nFrom"></label><label class="f">Возвращение<input type="date" id="nTo"></label></div>
+<label class="f" id="cpWrap">Список вещей<select id="nCopy"></select></label>
+<fieldset id="sets" style="border:0;padding:0;margin:16px 0 0"><legend style="font-weight:600;font-size:14px;padding:0">Что добавить к основному набору</legend><div class="chips" id="chips"></div></fieldset>
+<p style="color:var(--mut)">Количество одежды посчитается по датам. Потом всё можно поправить.</p>
+<div class="row"><button class="go">Собрать список</button><button type="button" id="nNo">Отмена</button></div>
+</form>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}
+#add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}#add select{grid-column:1/-1;order:3}
+.cat{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 6px;border-bottom:2px solid var(--ink)}.cat span{color:var(--mut);font-size:14px}
+.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.it label{flex:1;display:flex;align-items:center;gap:12px;padding:10px 0;min-height:52px;cursor:pointer;overflow-wrap:anywhere}
+.it input{appearance:none;flex:none;width:28px;height:28px;min-height:0;padding:0;border:2px solid var(--mut);border-radius:8px;margin:0;cursor:pointer}
+.it input:checked{background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%232a0b03' stroke-width='3.5'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--coral)}
+.it.on label{color:var(--mut);text-decoration:line-through}.it em{font-style:normal;font-weight:800}.it small{font-size:13px;color:var(--mut);background:var(--soft);border-radius:8px;padding:1px 8px}
+.hide .it.on{display:none}
+dialog{border:0;border-radius:20px;padding:20px;width:min(460px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#070b22aa}
+.q{display:flex;align-items:center;gap:12px}.q b{font-size:22px;min-width:34px;text-align:center}.q button{width:52px;font-size:22px;padding:0}
+#toast{position:fixed;inset:auto 16px calc(18px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:#10163a;color:#fff;border:1px solid #4a559c;border-radius:14px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}#toast button{background:none;color:#ffb3a1}
+</style>
+<section id="trip" hidden>
+<form id="add"><input id="aText" aria-label="Новая вещь" placeholder="Добавить вещь" maxlength="100" autocomplete="off" enterkeyhint="done"><button class="go">Добавить</button><select id="aCat" aria-label="Раздел"></select></form>
+<select id="fil" aria-label="Чьи вещи показать" hidden style="margin-bottom:8px"></select>
+<div class="tools"><button class="bare" id="hid" aria-pressed="false">Скрыть собранное</button><button class="bare" id="edT">Изменить поездку</button><button class="bare" id="rst">Снять все галочки</button></div>
+<div id="list"></div>
+</section>
+</main>
+
+<dialog id="dI" aria-label="Вещь"><form method="dialog" id="fI"><h2>Вещь</h2>
+<label class="f">Название<input id="iText" required maxlength="100" autocomplete="off"></label>
+<label class="f">Раздел<select id="iCat"></select></label>
+<label class="f">Кто берёт<input id="iWho" maxlength="24" list="whos" autocomplete="off" placeholder="Необязательно"></label><datalist id="whos"></datalist>
+<div class="f" style="margin-top:14px"><span style="font-weight:600;font-size:14px">Количество</span><div class="q"><button type="button" id="qm" aria-label="Меньше">−</button><b id="qv">1</b><button type="button" id="qp" aria-label="Больше">+</button></div></div>
+<div class="row" style="margin-top:20px"><button class="go">Сохранить</button><button type="button" id="iNo">Отмена</button><button type="button" class="del" id="iDel">Удалить</button></div></form></dialog>
+
+<dialog id="dT" aria-label="Поездка"><form method="dialog" id="fT"><h2>Поездка</h2>
+<label class="f">Название<input id="tName" required maxlength="60" autocomplete="off"></label>
+<div class="row"><label class="f">Выезд<input type="date" id="tFrom"></label><label class="f">Возвращение<input type="date" id="tTo"></label></div>
+<div class="row" style="margin-top:20px"><button class="go">Сохранить</button><button type="button" id="tNo">Отмена</button><button type="button" class="del" id="tDel">Удалить поездку</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="toT"></span><button id="toB">Вернуть</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const CATS=['Документы и деньги','Одежда','Обувь','Гигиена','Аптечка','Техника','Для ребёнка','Разное','Перед выходом'];
+// раздел: вещи через запятую; * — по числу дней, / — вдвое меньше
+const BASE={0:'Паспорт,Билеты,Бронь жилья,Банковские карты,Наличные',1:'Бельё*,Носки*,Футболки*,Брюки или джинсы/,Кофта,Пижама',2:'Удобная обувь',3:'Зубная щётка,Зубная паста,Дезодорант,Шампунь,Расчёска',4:'Обезболивающее,Пластыри,Личные лекарства',5:'Телефон,Зарядка для телефона,Наушники,Внешний аккумулятор',7:'Бутылка для воды,Пакет для грязного белья',8:'Выключить плиту и свет,Закрыть окна,Вынести мусор,Проверить ключи'};
+const SETS={
+'Море':{1:'Купальник или плавки,Головной убор,Пляжная накидка или рубашка',2:'Шлёпанцы',3:'Крем от солнца,Крем после загара',7:'Пляжное полотенце,Солнечные очки,Пляжная сумка'},
+'Город':{1:'Нарядный комплект',7:'Небольшой рюкзак,Складной зонт,Список мест'},
+'Горы':{1:'Дождевик,Флиска,Термобельё',2:'Треккинговые ботинки',4:'Эластичный бинт,Средство от клещей',7:'Налобный фонарь,Перекус,Карта маршрута офлайн'},
+'Холод':{1:'Тёплая куртка,Шапка,Шарф,Перчатки,Тёплые носки/',2:'Зимние ботинки',3:'Бальзам для губ'},
+'Самолёт':{0:'Посадочный талон',3:'Жидкости до 100 мл в пакете',7:'Подушка для шеи,Маска для сна,Беруши,Ручка'},
+'Машина':{0:'Водительские права,Документы на машину,Страховка на машину',5:'Зарядка в машину,Держатель для телефона',7:'Вода в дорогу,Влажные салфетки'},
+'За границу':{0:'Загранпаспорт,Виза или вид на жительство,Медицинская страховка,Копии документов',5:'Переходник для розетки'},
+'С ребёнком':{0:'Документы ребёнка',4:'Детские лекарства',6:'Одежда на каждый день*,Сменная обувь,Любимая игрушка,Книжка,Раскраска и карандаши,Перекус'},
+'Фото':{5:'Камера,Объективы,Плёнка или карты памяти,Батарейки или аккумулятор,Чистящая салфетка'},
+'Работа':{5:'Ноутбук,Зарядка для ноутбука',7:'Блокнот'}};
+let locked=false;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const D=s=>{if(!s)return null;const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
+const gap=(a,b)=>Math.round((b-a)/864e5),pl=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
+const fmt=(d,y)=>d.toLocaleDateString('ru',{day:'numeric',month:'long',...(y?{year:'numeric'}:{})});
+const when=t=>{const a=D(t.from),b=D(t.to);if(!a)return'Без дат';const n=new Date();n.setHours(0,0,0,0);const g=gap(n,a);
+ return(b&&b>a?fmt(a)+' — '+fmt(b,1):fmt(a,1))+(g>1?', через '+pl(g,'день','дня','дней'):g==1?', завтра':g==0?', сегодня':'')};
+const items=t=>Object.entries(t.items||{}).filter(([,v])=>v&&!v.x).map(([id,v])=>({id,...v})).sort((a,b)=>(a.o||0)-(b.o||0));
+let who='',db,trips=[],open=null,edit=null,qty=1,undo,tm,view='home',ready=false,hide=false;const q={};
+const err=()=>toast('Не сохранилось. В телефоне нет места или закрыт доступ к памяти.');
+// записи в одну поездку идут строго по очереди
+const put=(id,f)=>q[id]=(q[id]||Promise.resolve()).then(()=>f(db.doc('trips/'+id))).catch(err);
+const up=(id,o)=>put(id,r=>r.update(o));
+function toast(t,u){$('toT').textContent=t;undo=u;$('toB').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)}
+$('toB').onclick=()=>{undo?.();$('toast').hidden=true};
+function meter(d,n){const p=n?Math.round(d/n*100):0;$('lvl').style.transform=`translateY(${150-p*1.5}px)`;$('pct').textContent=p+'%'}
+function show(v){view=v;draw();scrollTo(0,0)}
+function draw(){
+ const t=trips.find(t=>t.id==open);if(view=='trip'&&!t)view='home';
+ $('login').hidden=!locked;$('home').hidden=locked||!ready||view!='home';$('new').hidden=locked||view!='new';$('trip').hidden=locked||view!='trip';$('back').hidden=view=='home';
+ if(view=='trip'){
+  const L=items(t),d=L.filter(i=>i.d).length;$('ttl').textContent=t.name;$('sub').textContent=when(t);
+  $('cnt').textContent=!L.length?'':d==L.length?'Всё собрано':`Собрано ${d} из ${L.length}`;meter(d,L.length);
+  $('list').className=hide?'hide':'';$('hid').textContent=hide?'Показать собранное':'Скрыть собранное';$('hid').setAttribute('aria-pressed',hide);
+  const W=[...new Set(L.map(i=>i.w).filter(Boolean))].sort();if(!W.includes(who))who='';$('fil').hidden=!W.length;$('fil').innerHTML='<option value="">Все вещи</option>'+W.map(w=>`<option${w==who?' selected':''}>${esc(w)}</option>`).join('');const f=document.activeElement?.id;
+  $('list').innerHTML=CATS.map((c,k)=>{const G=L.filter(i=>i.c==k&&(!who||i.w==who));return G.length?`<div class="cat"><h2>${c}</h2><span>${G.filter(i=>i.d).length} из ${G.length}</span></div>`+G.map(i=>`<div class="it${i.d?' on':''}"><label><input type="checkbox" id="k-${esc(i.id)}" data-i="${esc(i.id)}"${i.d?' checked':''}><span>${esc(i.t)}${i.n>1?` <em>× ${+i.n}</em>`:''}${i.w?` <small>${esc(i.w)}</small>`:''}</span></label><button class="bare" data-e="${esc(i.id)}" aria-label="Изменить: ${esc(i.t)}">•••</button></div>`).join(''):''}).join('')||'<p>Список пуст. Добавьте первую вещь выше.</p>';
+  if(f?.startsWith('k-'))$(f)?.focus({preventScroll:true});
+ }else{
+  $('ttl').textContent='В дорогу';$('cnt').textContent='';$('sub').textContent='Соберите чемодан и ничего не забудьте.';
+  const now=new Date();now.setHours(0,0,0,0);const past=t=>{const e=D(t.to)||D(t.from);return e&&e<now};
+  const S=[...trips].sort((a,b)=>past(a)-past(b)||(past(a)?-1:1)*String(a.from||'9').localeCompare(String(b.from||'9')));
+  const n=S.find(t=>!past(t)),L=n?items(n):[];meter(L.filter(i=>i.d).length,L.length);
+  $('trips').innerHTML=S.map(t=>{const L=items(t),d=L.filter(i=>i.d).length;return`<button class="trip" data-t="${esc(t.id)}"><b>${esc(t.name)}</b><span>${esc(when(t))}${past(t)?', завершена':''}</span><span>Собрано ${d} из ${L.length}</span><div class="bar"><i style="width:${L.length?d/L.length*100:0}%"></i></div></button>`}).join('')||'<p>Поездок пока нет. Создайте первую: список вещей соберётся сам.</p>';
+ }
+}
+const opt=$('aCat').innerHTML=$('iCat').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');$('aCat').value=7;
+$('chips').innerHTML=Object.keys(SETS).map((s,i)=>`<label><input type="checkbox" id="s${i}" value="${s}"><span>${s}</span></label>`).join('');
+$('mk').onclick=()=>{$('new').reset();$('cpWrap').hidden=!trips.length;$('nCopy').innerHTML='<option value="">Из готовых наборов</option>'+trips.map(t=>`<option value="${esc(t.id)}">Как в поездке «${esc(t.name)}»</option>`).join('');$('sets').hidden=false;show('new')};
+$('nCopy').onchange=e=>$('sets').hidden=!!e.target.value;
+$('nNo').onclick=$('back').onclick=()=>show('home');
+$('nFrom').onchange=()=>$('nTo').min=$('nFrom').value;$('tFrom').onchange=()=>$('tTo').min=$('tFrom').value;
+$('new').onsubmit=e=>{e.preventDefault();const name=$('nName').value.trim();if(!name)return;
+ const from=$('nFrom').value,to=$('nTo').value,days=from&&to?Math.max(1,gap(D(from),D(to))+1):4,it={};let o=0;
+ const src=trips.find(t=>t.id==$('nCopy').value);
+ if(src)items(src).forEach(i=>it[uid()+o]={t:i.t,c:i.c,n:i.n||1,w:i.w||'',d:false,o:o++});
+ else{const seen=new Set;for(const S of[BASE,...[...$('chips').querySelectorAll(':checked')].map(x=>SETS[x.value])])for(const c in S)for(let t of S[c].split(',')){
+  const m=/[*/]$/.exec(t)?.[0];if(m)t=t.slice(0,-1);const k=c+t;if(seen.has(k))continue;seen.add(k);
+  it[uid()+o]={t,c:+c,n:m=='*'?Math.min(days,8):m?Math.min(4,Math.ceil(days/3)):1,w:'',d:false,o:o++}}}
+ const id=uid(),doc={name,from,to,items:it,at:Date.now()};trips.push({id,...doc});open=id;hide=false;put(id,r=>r.set(doc));show('trip')};
+$('trips').onclick=e=>{const b=e.target.closest('[data-t]');if(b){open=b.dataset.t;hide=false;show('trip')}};
+const cur=()=>trips.find(t=>t.id==open),patch=(i,o)=>{const t=cur();if(!t)return;t.items={...t.items,[i]:{...t.items?.[i],...o}};draw();up(open,{items:{[i]:o}})};
+$('list').onchange=e=>{if(e.target.dataset.i)patch(e.target.dataset.i,{d:e.target.checked})};
+$('add').onsubmit=e=>{e.preventDefault();const t=$('aText').value.trim();if(!t)return;patch(uid(),{t,c:+$('aCat').value,n:1,w:who,d:false,o:Date.now()});$('aText').value='';$('aText').focus()};
+$('fil').onchange=e=>{who=e.target.value;draw()};
+$('hid').onclick=()=>{hide=!hide;draw()};
+const setAll=m=>{const t=cur();t.items={...t.items};const o={};for(const k in m){o[k]={d:m[k]};t.items[k]={...t.items[k],d:m[k]}}draw();up(t.id,{items:o})};
+$('rst').onclick=()=>{const on=items(cur()).filter(i=>i.d).map(i=>i.id),id=open;if(!on.length)return toast('Галочек пока нет');setAll(Object.fromEntries(on.map(k=>[k,false])));toast('Галочки сняты',()=>{if(open==id&&cur())setAll(Object.fromEntries(on.map(k=>[k,true])))})};
+$('list').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;edit=b.dataset.e;const i=cur().items[edit];$('iText').value=i.t;$('iCat').value=i.c;$('iWho').value=i.w||'';qty=i.n||1;$('qv').textContent=qty;
+ $('whos').innerHTML=[...new Set(trips.flatMap(t=>items(t).map(i=>i.w)).filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('');$('dI').showModal()};
+$('qm').onclick=()=>$('qv').textContent=qty=Math.max(1,qty-1);$('qp').onclick=()=>$('qv').textContent=qty=Math.min(99,qty+1);
+$('iNo').onclick=()=>$('dI').close();$('tNo').onclick=()=>$('dT').close();
+$('fI').onsubmit=e=>{e.preventDefault();const t=$('iText').value.trim();if(!t)return;$('dI').close();patch(edit,{t,c:+$('iCat').value,w:$('iWho').value.trim(),n:qty})};
+$('iDel').onclick=()=>{const i=edit,id=open;$('dI').close();patch(i,{x:true});toast('Вещь удалена',()=>{if(open==id)patch(i,{x:false})})};
+$('edT').onclick=()=>{const t=cur();$('tName').value=t.name;$('tFrom').value=t.from||'';$('tTo').value=t.to||'';$('dT').showModal()};
+$('fT').onsubmit=e=>{e.preventDefault();const name=$('tName').value.trim();if(!name)return;const o={name,from:$('tFrom').value,to:$('tTo').value};$('dT').close();Object.assign(cur(),o);draw();up(open,o)};
+$('tDel').onclick=()=>{const{id,...doc}=cur();$('dT').close();trips=trips.filter(t=>t.id!=id);put(id,r=>r.delete());show('home');toast('Поездка удалена',()=>{trips.push({id,...doc});put(id,r=>r.set(doc));draw()})};
+// Хранилище: правки сразу видны и лежат в очереди на телефоне, на сервер уходят, когда есть сеть.
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+let base=LS.get('vd-base',null),queue=LS.get('vd-queue',[]),busy=false,down=false;
+const mix=(a,b)=>{for(const k in b)a[k]=b[k]&&typeof b[k]=='object'?mix(a[k]&&typeof a[k]=='object'?a[k]:{},b[k]):b[k];return a};
+function look(){
+ if(!base){ready=false;draw();return}
+ const S=structuredClone(base.trips);
+ for(const o of queue)if(o.op=='delete')delete S[o.id];else if(o.op=='set')S[o.id]=structuredClone(o.data);else if(S[o.id])mix(S[o.id],o.data);
+ trips=Object.entries(S).map(([id,t])=>({...t,id}));ready=true;if(view!='new')draw();
+}
+const note=()=>say(locked?'':down?(base?'Нет сети. Правки сохранены на телефоне и отправятся, когда она появится.':'Нет связи с сервером. Попробую ещё раз сам.'):base?'':'Загружаю поездки…');
+function take(r){if(r.trips&&(!base||r.v>=base.v)){base=r;try{LS.set('vd-base',r)}catch{}}}
+async function api(u,o){const c=new AbortController(),w=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,{...o,signal:c.signal,cache:'no-store'});if(r.status==401){locked=true;draw();$('sub').textContent='Общий список вещей для семьи.';throw{lock:1}}if(!r.ok)throw{code:r.status};return await r.json()}finally{clearTimeout(w)}}
+async function sync(){
+ if(busy||locked)return;busy=true;
+ try{let r;
+  do{const part=queue.slice(0,100);
+   r=part.length?await api('/api/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(part)}):await api('/api/trips?v='+(base?.v??''));
+   if(part.length){queue=queue.slice(part.length);LS.set('vd-queue',queue)}
+   const fresh=!!r.trips;take(r);if(fresh)look();
+  }while(queue.length);
+  down=false;
+ }catch(e){down=!e.lock}finally{busy=false;note()}
+}
+const push=o=>{queue=[...queue,{...o,key:uid()+uid()}];LS.set('vd-queue',queue);look();sync()};
+db={doc:p=>{const id=p.split('/')[1];return{set:async data=>push({id,op:'set',data}),update:async data=>push({id,op:'update',data}),delete:async()=>push({id,op:'delete'})}}};
+$('login').onsubmit=async e=>{e.preventDefault();$('pwE').textContent='';
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});
+  if(!r.ok)return $('pwE').textContent=r.status==429?'Слишком много попыток. Подождите 10 минут.':r.status==403?'Пароль не подошёл.':'Сервер не ответил. Попробуйте ещё раз.';
+  $('pw').value='';locked=false;look();note();sync();
+ }catch{$('pwE').textContent='Нет связи с сервером.'}};
+$('inv').onclick=async()=>{const url=location.origin;try{if(navigator.share)await navigator.share({title:'В дорогу',text:'Наш список вещей в поездку',url});else{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}}catch(e){if(e.name!='AbortError')toast('Адрес: '+url)}};
+const ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+$('inst').hidden=matchMedia('(display-mode:standalone)').matches||navigator.standalone||!(ios||/Android/.test(navigator.userAgent));
+$('how').textContent=ios?'В Safari нажмите «Поделиться», затем «На экран „Домой“».':'В Chrome откройте меню ⋮ и выберите «Добавить на главный экран».';
+look();note();sync();
+setInterval(()=>document.hidden||sync(),6000);
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>document.hidden||sync());
+navigator.serviceWorker?.register('/sw.js');navigator.storage?.persist?.();
+}
+</script>
+</body></html>
