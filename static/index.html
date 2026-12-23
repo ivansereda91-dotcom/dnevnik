@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Места">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<title>Места и музеи</title>
+<style>
+@font-face{font-family:"Unbounded";src:url(/static/unbounded-cyrillic-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Unbounded";src:url(/static/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";src:url(/static/golos-text-cyrillic-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";src:url(/static/golos-text-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:dark;--bg:#050b07;--panel:#0b1710;--line:#1d3a28;--off:#3f6b50;--ink:#e9fbef;--soft:#a3c4af;--neon:#39ff6a;--core:#d4ffdf;--glow:0 0 6px #39ff6a99,0 0 22px #39ff6a55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.w{max-width:1080px;margin:0 auto;padding-inline:16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--core);outline-offset:3px}
+h1,h2,h3,.big,[role=tab] b{font-family:Unbounded,"Golos Text",sans-serif}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 class="vh">Места и музеи к посещению</h1>
+<style>
+.tabs{position:sticky;top:-104px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .w{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px}
+[role=tab]{background:none;border:0;padding:0;display:block;color:#69a07e;text-align:center}
+[role=tab] svg{display:block;width:100%;height:92px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+[role=tab] span{display:flex;justify-content:center;align-items:baseline;gap:8px;height:52px;padding-top:12px;border-bottom:3px solid transparent}
+[role=tab] b{font-weight:600;font-size:17px}
+[role=tab] i{font-style:normal;font-size:14px;color:var(--soft)}
+[role=tab][aria-selected=true]{color:var(--neon)}
+[role=tab][aria-selected=true] svg{stroke:var(--core);filter:drop-shadow(0 0 2px #39ff6a) drop-shadow(0 0 9px #39ff6a)}
+[role=tab][aria-selected=true] b{color:var(--core);text-shadow:var(--glow)}
+[role=tab][aria-selected=true] span{border-color:var(--neon)}
+</style>
+<nav class="tabs"><div class="w" role="tablist">
+<button role="tab" id="tab-place" aria-controls="list" aria-selected="true">
+<svg viewBox="0 0 170 92" aria-hidden="true"><circle cx="133" cy="22" r="11"/><path d="M4 86h162M8 74q26-22 48-14M110 62q28-24 56 2"/><path d="M50 86V60l12-9 12 9v26M74 86V34h16v52M71 34l11-16 11 16zM82 18v-9M79 12h6M90 86V56l14-9 14 9v30"/><path d="M79 86v-9q3-5 6 0v9M79 45v7h6v-7zM58 68h7v7h-7zM100 63h8v7h-8zM23 86V66M23 74q-8-10 0-34q8 24 0 34M147 86V70M147 78q-7-9 0-28q7 19 0 28"/></svg>
+<span><b>Места</b><i id="n-place"></i></span></button>
+<button role="tab" id="tab-museum" aria-controls="list" aria-selected="false">
+<svg viewBox="0 0 170 92" aria-hidden="true"><path d="M28 34L85 8l57 26zM32 34v8h106v-8M24 86h122M31 78h108v8M36 78v-5h98v5"/><path d="M41 42v31M51 42v31M64 42v31M74 42v31M96 42v31M106 42v31M119 42v31M129 42v31"/><circle cx="85" cy="24" r="4.5"/><path d="M80 73V57q5-7 10 0v16"/></svg>
+<span><b>Музеи</b><i id="n-museum"></i></span></button>
+</div></nav>
+
+<style>
+.top{padding-top:24px}
+.score{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.big{font-size:34px;line-height:1.05;font-weight:600;margin:0;color:var(--core)}
+.score small{display:block;font:400 15px/1.4 "Golos Text",sans-serif;color:var(--soft);margin-top:6px}
+#add{flex:none;height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--neon);background:none;color:var(--core);font-weight:600;box-shadow:var(--glow),inset 0 0 10px #39ff6a33}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:18px 0 20px}
+.bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--neon);box-shadow:var(--glow);transition:width .4s}
+#q{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:16px}
+#q::placeholder{color:var(--soft)}
+#q:focus{outline:0;border-color:var(--neon);box-shadow:var(--glow)}
+.row{display:flex;gap:8px;margin-top:12px}
+.scroll{overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+.scroll::-webkit-scrollbar{display:none}
+.row button{flex:none;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-size:15px}
+#show button{flex:1}
+.row button[aria-pressed=true]{border-color:var(--neon);color:var(--core);background:#0f2a18}
+#msg,#net{color:var(--soft);font-size:14px;margin:14px 0 0}
+</style>
+<main class="w top">
+<div class="score"><p class="big"><span id="big">&nbsp;</span><small id="left">Загружаю список…</small></p><button id="add">Добавить</button></div>
+<div class="bar"><i id="bar"></i></div>
+<input id="q" type="search" placeholder="Название, город, регион" aria-label="Поиск" autocomplete="off">
+<div class="row" id="show"><button data-v="all">Все</button><button data-v="todo">Хочу</button><button data-v="done">Был</button></div>
+<div class="row scroll" id="tags"></div>
+<p id="msg" role="status" hidden></p>
+<p id="net" role="status" hidden></p>
+
+<style>
+#list{padding-bottom:96px}
+#list h2{font-size:20px;font-weight:500;line-height:1.25;margin:34px 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#list h2 span{font:400 15px "Golos Text",sans-serif;color:var(--soft);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+article.on{border-color:var(--neon);box-shadow:0 0 14px #39ff6a40}
+article img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--line)}
+.in{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+.hd{display:flex;gap:12px;justify-content:space-between}
+h3{font-size:17px;font-weight:500;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.sub{color:var(--soft);font-size:14px;margin-top:4px}
+.ck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--off);background:none;padding:0;display:grid;place-items:center}
+.ck svg{width:22px;fill:none;stroke:var(--off);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.on .ck{background:var(--neon);border-color:var(--neon);box-shadow:var(--glow)}
+.on .ck svg{stroke:#04210d}
+.note{margin:10px 0 0;font-size:15px}
+.note.cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more{align-self:flex-start;background:none;border:0;padding:8px 0;min-height:40px;color:var(--neon);font-size:15px}
+.when{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--neon);font-size:15px}
+.when input{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+.ln{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:auto;padding-top:8px}
+.ln a,.ln button{color:var(--neon);background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:500;text-decoration:underline;text-decoration-color:var(--off);text-underline-offset:4px}
+.ln .ph{color:var(--soft);font-weight:400}
+.none{color:var(--soft);padding:44px 0;text-align:center}
+</style>
+<div id="list" role="tabpanel" aria-label="Список"></div>
+</main>
+
+<style>
+dialog{width:min(460px,calc(100vw - 24px));border:2px solid var(--neon);border-radius:20px;background:var(--panel);color:var(--ink);padding:20px;box-shadow:0 0 40px #39ff6a40}
+dialog::backdrop{background:#020604d9}
+dialog h2{font-size:20px;font-weight:500;margin:0 0 14px}
+dialog label{display:block;font-size:14px;color:var(--soft);margin-bottom:12px}
+dialog input,dialog textarea{display:block;width:100%;margin-top:4px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 14px;font-size:16px}
+.act{display:flex;gap:10px;margin-top:4px}
+.act button{flex:1;height:48px;border-radius:12px;border:1px solid var(--off);background:none}
+.act .go{background:var(--neon);border-color:var(--neon);color:#04210d;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;max-width:calc(100vw - 32px);width:max-content;background:var(--core);color:#04210d;padding:12px 18px;border-radius:12px;font-size:15px;z-index:9;display:flex;gap:14px;align-items:center}
+#toast button{background:none;border:0;font-weight:600;text-decoration:underline;padding:4px;min-height:32px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="form">
+<h2 id="dt"></h2>
+<label>Название<input id="f-name" required maxlength="120" autocomplete="off"></label>
+<label id="l-tag">Регион или страна<input id="f-tag" required maxlength="60" list="tagl" autocomplete="off"></label><datalist id="tagl"></datalist>
+<label>Город или адрес<input id="f-where" maxlength="160" autocomplete="off"></label>
+<label>Заметка<textarea id="f-note" rows="3" maxlength="1500"></textarea></label>
+<label>Сайт<input id="f-url" type="url" inputmode="url" placeholder="https://" maxlength="400" autocomplete="off"></label>
+<div class="act"><button type="button" id="no">Отмена</button><button class="go" id="ok">Сохранить</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Вернуть</button></div>
+
+<style>
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;padding:24px;text-align:center}
+#login svg{width:220px;fill:none;stroke:var(--core);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #39ff6a) drop-shadow(0 0 9px #39ff6a)}
+#login h2{font-size:26px;font-weight:600;color:var(--core);text-shadow:var(--glow);margin:22px 0 20px}
+#login input,#login button{width:min(300px,calc(100vw - 48px));height:50px;border-radius:12px;font-size:16px;padding:0 16px}
+#login input{border:1px solid var(--off);background:var(--panel)}
+#login button{margin-top:12px;border:0;background:var(--neon);color:#04210d;font-weight:600;box-shadow:var(--glow)}
+#login p{min-height:24px;margin:14px 0 0;color:var(--soft)}
+</style>
+<form id="login" hidden><svg viewBox="0 0 170 92" aria-hidden="true"><circle cx="133" cy="22" r="11"/><path d="M4 86h162M8 74q26-22 48-14M110 62q28-24 56 2"/><path d="M50 86V60l12-9 12 9v26M74 86V34h16v52M71 34l11-16 11 16zM82 18v-9M79 12h6M90 86V56l14-9 14 9v30"/><path d="M79 86v-9q3-5 6 0v9M79 45v7h6v-7zM58 68h7v7h-7zM100 63h8v7h-8zM23 86V66M23 74q-8-10 0-34q8 24 0 34M147 86V70M147 78q-7-9 0-28q7 19 0 28"/></svg><h2>Места и музеи</h2>
+<input type="text" name="username" value="Места и музеи" autocomplete="username" hidden>
+<input id="pw" type="password" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" required>
+<button>Войти</button><p role="alert"></p></form>
+<script>
+{ // Хранилище: сервер + копия на телефоне. Правки без сети ждут в очереди и уходят при первой связи.
+const L=document.getElementById('login'),P=L.querySelector('p'),N=document.getElementById('net');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let S=get('st',null),Q=get('q',[]),subs=[],busy=false,again=false,off=false;
+const view=()=>{const d={...S.docs};for(const o of Q)if(o.op==='delete')delete d[o.id];else d[o.id]=o.data;return d};
+const emit=()=>{if(S){const v=view();for(const[c,f]of subs)f({metadata:{},docs:Object.keys(v).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>v[k]}))})}};
+const net=()=>{N.hidden=!off;N.textContent=Q.length?'Нет связи с сервером. Изменения сохранены на устройстве и отправятся позже.':'Нет связи с сервером. Показан список, сохранённый на устройстве.'};
+async function sync(){
+  if(busy){again=true;return}
+  busy=true;again=false;const sent=Q.slice(0,300);
+  try{
+    const r=sent.length?await fetch('/api/ops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sent),signal:AbortSignal.timeout(15000)}):await fetch('/api/docs?v='+(S?S.v:0),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(r.status===401){off=false;if(L.hidden){L.hidden=false;document.getElementById('pw').focus()}}
+    else if(!r.ok)throw 0;
+    else{const j=await r.json();off=false;L.hidden=true;Q=Q.slice(sent.length);put('q',Q);if(j.docs){S=j;put('st',S);emit()}if(Q.length)again=true;navigator.serviceWorker?.ready.then(w=>!photos&&(photos=true)&&w.active.postMessage('photos'))}
+  }catch{off=true;if(!S){L.hidden=false;P.textContent='Нет связи с сервером'}}
+  net();busy=false;if(again)sync();
+}
+let photos=false;
+const add=(id,op,data)=>{Q.push({key:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),id,op,...(data?{data}:{})});put('q',Q);emit();sync();return Promise.resolve()};
+window.claude={use:async n=>n!=='db'?null:{collection:c=>({onSnapshot(f){subs.push([c,f]);emit()}}),doc:id=>({set:d=>add(id,'set',d),delete:()=>add(id,'delete')})}};
+L.onsubmit=async e=>{e.preventDefault();const i=document.getElementById('pw'),b=L.querySelector('button');b.disabled=true;P.textContent='';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:i.value})});
+    if(r.ok){i.value='';i.blur();await sync()}else P.textContent=r.status===429?'Слишком много попыток. Подожди 10 минут.':r.status===403?'Неверный пароль':'Не получилось войти'}
+  catch{P.textContent='Нет связи с сервером'}b.disabled=false};
+setInterval(()=>{if(!document.hidden&&L.hidden)sync()},6000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
+navigator.serviceWorker?.register('/sw.js').catch(()=>{});
+sync();
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const plural=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+
+let base=[],own=[],visits=ls.get('mm-visits')||{},db=null,ready=false,editId=null,toastT;
+const ui=Object.assign({tab:'place',show:'all',tag:'',q:''},ls.get('mm-ui'),{q:''});
+const open=new Set();
+const all=()=>base.concat(own);
+const mine=()=>all().filter(x=>x.kind===ui.tab);
+
+function toast(t,undo){clearTimeout(toastT);const e=$('toast');e.firstElementChild.textContent=t;const b=e.lastElementChild;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo()};e.hidden=false;toastT=setTimeout(()=>e.hidden=true,undo?7000:3500)}
+function msg(t){$('msg').textContent=t;$('msg').hidden=!t}
+
+function card(x){
+  const d=visits[x.id],long=x.note&&x.note.length>150,o=open.has(x.id);
+  const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.map||x.name+', '+(x.where||x.tag));
+  return `<article data-id="${esc(x.id)}" class="${d?'on':''}">${x.img?`<img src="/static/${esc(x.img)}" alt="${esc(x.name)}" loading="lazy">`:''}<div class="in">
+<div class="hd"><div><h3>${esc(x.name)}</h3>${x.sub?`<div class="sub">${esc(x.sub)}</div>`:''}${x.where?`<div class="sub">${esc(x.where)}</div>`:''}</div>
+<button class="ck" data-a="tick" aria-pressed="${!!d}" aria-label="Посещено: ${esc(x.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+${d?`<label class="when">Был <input type="date" data-a="date" value="${esc(d)}" max="${today()}"></label>`:''}
+${x.note?`<p class="note ${long&&!o?'cut':''}">${esc(x.note)}</p>`:''}${long?`<button class="more" data-a="more" aria-expanded="${o}">${o?'Свернуть':'Подробнее'}</button>`:''}
+<div class="ln"><a href="${esc(map)}" target="_blank" rel="noopener">На карте</a>${/^https?:\/\//.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Сайт</a>`:''}${x.photo?`<a class="ph" href="${esc(x.photo)}" target="_blank" rel="noopener">Автор фото</a>`:''}${x.own?'<button data-a="edit">Изменить</button><button data-a="del">Удалить</button>':''}</div>
+</div></article>`}
+
+function counts(){
+  for(const k of['place','museum']){const l=all().filter(x=>x.kind===k);$('n-'+k).textContent=l.length?l.filter(x=>visits[x.id]).length+' / '+l.length:'';$('tab-'+k).setAttribute('aria-selected',ui.tab===k)}
+  const l=mine(),n=l.filter(x=>visits[x.id]).length,r=l.length-n,pl=ui.tab==='place';
+  if(!l.length)return;
+  $('big').textContent=n+' из '+l.length;
+  $('left').textContent=r?'Впереди ещё '+r+' '+(pl?plural(r,'место','места','мест'):plural(r,'музей','музея','музеев')):'Всё посещено';
+  $('bar').style.width=n/l.length*100+'%';
+  document.querySelectorAll('#list h2').forEach(h=>{const g=l.filter(x=>x.group===h.dataset.g);h.lastElementChild.textContent=g.filter(x=>visits[x.id]).length+' / '+g.length});
+}
+function render(){
+  const l=mine(),tags=[...new Set(l.map(x=>x.tag))];
+  if(l.length&&!tags.includes(ui.tag))ui.tag='';
+  $('tags').innerHTML=[''].concat(tags).map(t=>`<button data-v="${esc(t)}" aria-pressed="${t===ui.tag}">${t?esc(t):ui.tab==='place'?'Все регионы':'Весь мир'}</button>`).join('');
+  document.querySelectorAll('#show button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ui.show));
+  const words=ui.q.toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean);
+  const f=l.filter(x=>(!ui.tag||x.tag===ui.tag)&&(ui.show==='all'||(ui.show==='done')===!!visits[x.id])&&words.every(w=>[x.name,x.sub,x.where,x.addr,x.tag,x.group,x.note].join(' ').toLowerCase().replace(/ё/g,'е').includes(w)));
+  const groups=[...new Set(l.map(x=>x.group))].filter(g=>f.some(x=>x.group===g));
+  $('list').innerHTML=groups.map(g=>`<section><h2 data-g="${esc(g)}"><b style="font-weight:inherit">${esc(g)}</b><span></span></h2><div class="grid">${f.filter(x=>x.group===g).map(card).join('')}</div></section>`).join('')||(l.length?`<p class="none">${ui.q?'Ничего не нашлось. Попробуй другое слово.':ui.show==='done'?'Здесь пока нет отметок.':'Здесь всё посещено.'}</p>`:'');
+  counts();ls.set('mm-ui',{tab:ui.tab});
+}
+function patch(id){const e=document.querySelector(`article[data-id="${CSS.escape(id)}"]`),x=all().find(y=>y.id===id);if(e&&x){const im=e.querySelector('img');e.insertAdjacentHTML('afterend',card(x));const n=e.nextElementSibling,ni=n.querySelector('img');if(im&&ni)ni.replaceWith(im);e.remove()}counts()}
+
+const queue={};
+function setVisit(id,date){
+  if(!ready){toast(db===false?'Нет связи с хранилищем, отметка не сохранена':'Отметки ещё загружаются');patch(id);return}
+  const old=visits[id];
+  if(date)visits[id]=date;else delete visits[id];
+  patch(id);
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>{const r=db.doc('visits/'+id);return date?r.set({date}):r.delete()}).then(()=>ls.set('mm-visits',visits)).catch(()=>{if(old)visits[id]=old;else delete visits[id];patch(id);toast('Не удалось сохранить отметку')});
+}
+
+document.querySelector('[role=tablist]').onclick=e=>{const b=e.target.closest('[role=tab]');if(!b)return;const k=b.id.slice(4);if(k!==ui.tab){ui.tab=k;ui.tag='';ui.q=$('q').value='';render()}scrollTo(0,Math.min(scrollY,104))};
+document.querySelector('[role=tablist]').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const b=$(ui.tab==='place'?'tab-museum':'tab-place');b.focus();b.click()}};
+$('show').onclick=e=>{const b=e.target.closest('button');if(b){ui.show=b.dataset.v;render()}};
+$('tags').onclick=e=>{const b=e.target.closest('button');if(b){const s=$('tags').scrollLeft;ui.tag=b.dataset.v;render();$('tags').scrollLeft=s}};
+$('q').oninput=e=>{ui.q=e.target.value;render()};
+$('list').onclick=e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const id=b.closest('article').dataset.id,a=b.dataset.a,x=all().find(y=>y.id===id);
+  if(a==='tick'){setVisit(id,visits[id]?null:today());document.querySelector(`article[data-id="${CSS.escape(id)}"] .ck`)?.focus({preventScroll:true})}
+  if(a==='more'){open.has(id)?open.delete(id):open.add(id);patch(id)}
+  if(a==='edit')form(x);
+  if(a==='del'){const {id:_,own:__,...data}=x,v=visits[id];db.doc('items/'+id).delete().then(()=>{if(v)setVisit(id,null);toast('Удалено: '+x.name,()=>{db.doc('items/'+id).set(data).then(()=>v&&setVisit(id,v)).catch(()=>toast('Не удалось вернуть'))})}).catch(()=>toast('Не удалось удалить'))}
+};
+$('list').onchange=e=>{if(e.target.dataset.a==='date'){const id=e.target.closest('article').dataset.id;if(e.target.value)setVisit(id,e.target.value);else patch(id)}};
+
+const F=['name','tag','where','note','url'];
+function form(x,vals){
+  editId=x?x.id:null;const pl=ui.tab==='place';
+  $('dt').textContent=x?'Изменить':pl?'Новое место':'Новый музей';
+  F.forEach(k=>$('f-'+k).value=(vals||x||{})[k]||'');
+  if(!x&&!vals&&ui.tag)$('f-tag').value=ui.tag;
+  $('tagl').innerHTML=[...new Set(mine().map(y=>y.tag))].map(t=>`<option value="${esc(t)}">`).join('');
+  $('dlg').showModal();
+}
+$('add').onclick=()=>ready?form():toast(db===false?'Нет связи с хранилищем, добавить не получится':'Список ещё загружается');
+$('no').onclick=()=>$('dlg').close();
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const v={};F.forEach(k=>v[k]=$('f-'+k).value.trim());
+  if(!v.name||!v.tag)return;
+  const old=own.find(x=>x.id===editId),kind=old?old.kind:ui.tab;
+  const same=base.find(x=>x.kind===kind&&x.tag===v.tag);
+  const group=same?same.group:v.tag,id=editId||'u-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  $('ok').disabled=true;
+  try{await db.doc('items/'+id).set({...v,kind,group,created:old?.created||Date.now()});$('dlg').close();if(!old){ui.q=$('q').value='';ui.show='all';ui.tag=v.tag;render();const t=$('tags'),b=t.querySelector('[aria-pressed=true]');t.scrollLeft=b.offsetLeft-t.offsetLeft-16}toast(old?'Сохранено':'Добавлено: '+v.name)}
+  catch{toast('Не удалось сохранить')}
+  $('ok').disabled=false;
+};
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ui:{...ui},y:scrollY,form:$('dlg').open?{id:editId,v:Object.fromEntries(F.map(k=>[k,$('f-'+k).value]))}:null}));
+let back=null;
+const boot=d=>{if(d?.ui){Object.assign(ui,d.ui);$('q').value=ui.q||'';back=d;if(base.length)restore()}};
+function restore(){if(!back)return;const b=back;back=null;render();scrollTo(0,b.y||0);if(b.form)form(b.form.id?{id:b.form.id}:null,b.form.v)}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+
+render();
+fetch('/static/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{base=j;render();restore()}).catch(()=>{$('left').textContent='Список не загрузился. Открой страницу ещё раз.'});
+
+(async()=>{
+  const fail=()=>{if(!ready){db=false;msg('Отметки сейчас не загружаются. Показаны последние сохранённые на этом устройстве.')}};
+  const t=setTimeout(()=>{if(!ready)msg('Отметки загружаются дольше обычного…')},10000);
+  let d=null;try{d=await window.claude?.use('db')}catch{}
+  if(!d){clearTimeout(t);return fail()}
+  db=d;
+  d.collection('visits').onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.docs.length)return;
+    clearTimeout(t);const n={};s.docs.forEach(x=>{const v=x.data();if(typeof v?.date==='string')n[x.id]=v.date});
+    const first=!ready,ch=[...new Set([...Object.keys(n),...Object.keys(visits)])].filter(k=>n[k]!==visits[k]);
+    visits=n;ready=true;msg('');ls.set('mm-visits',n);
+    if(first&&ch.length)render();else ch.forEach(patch);
+  },()=>{clearTimeout(t);fail()});
+  d.collection('items').onSnapshot(s=>{
+    const n=s.docs.map(x=>({...x.data(),id:x.id,own:true})).sort((a,b)=>(a.created||0)-(b.created||0));
+    if(JSON.stringify(n)!==JSON.stringify(own)){own=n;render()}
+  },()=>{});
+})();
+}
+</script>
+</body>
+</html>
