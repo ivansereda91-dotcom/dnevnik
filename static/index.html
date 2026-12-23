@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3fd6">
+<meta name="theme-color" content="#240618">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="В дорогу">
@@ -15,9 +15,8 @@
 <style>
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(/static/onest-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(/static/onest-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
-/* Кобальтовая лента, белая полка с вещами, коралловый чемодан */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#10163a,#eef0ff);--mut:light-dark(#5a608a,#a5abd6);--line:light-dark(#dfe2f5,#2a3266);--soft:light-dark(#eef0ff,#1a2150);--blue:light-dark(#1f3fd6,#1a2f9e);--coral:#ff6b4a;--link:light-dark(#1f3fd6,#a9b8ff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Неоновая вывеска: тёмная слива, розовые светящиеся трубки. Одна тема всегда */
+:root{color-scheme:dark;--bg:#16040f;--ink:#ffe8f5;--mut:#dca3c4;--line:#54193e;--soft:#34102a;--blue:#240618;--coral:#ff2e9f;--link:#ff8ccb;--glow:0 0 6px #ff2e9faa,0 0 22px #ff2e9f66}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}
@@ -26,7 +25,7 @@ h1{font-weight:800;font-size:clamp(32px,9vw,48px);line-height:1.05;letter-spacin
 h2{font-weight:800;font-size:20px;margin:0}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:600;background:var(--soft);color:var(--ink)}
-button.go{background:var(--coral);color:#2a0b03}button.bare{background:none;color:var(--link);padding-inline:6px}button.del{color:light-dark(#b3261e,#ff9d92)}
+button.go{background:var(--coral);color:#24000f;box-shadow:var(--glow)}button.bare{background:none;color:var(--link);padding-inline:6px}button.del{color:#ffb0a3}
 input,select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 label.f{display:block;font-weight:600;font-size:14px;margin-top:14px}label.f>*{margin-top:4px;font-weight:400}
@@ -36,9 +35,9 @@ label.f{display:block;font-weight:600;font-size:14px;margin-top:14px}label.f>*{m
 </head>
 <body>
 <style>
-.top{background:var(--blue);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 0;overflow:hidden}
+.top{background:radial-gradient(90% 120% at 82% 70%,#6d0f49,transparent 70%),var(--blue);border-bottom:2px solid var(--coral);box-shadow:var(--glow);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 0;overflow:hidden}
 .top .in{display:grid;grid-template-columns:minmax(0,1fr) clamp(118px,34vw,210px);gap:14px;align-items:end}
-.txt{padding-bottom:26px;align-self:center}.txt p{margin:8px 0 0;color:#dfe5ff}
+.txt{padding-bottom:26px;align-self:center}.txt p{margin:8px 0 0;color:#ffd3ea}.top h1{color:#fff;text-shadow:0 0 5px #ff9ad3,0 0 18px #ff2e9f,0 0 42px #ff2e9f}
 .top .bare{color:#fff;padding:0;min-height:44px}
 .top .big{font-weight:800;font-size:22px;color:#fff}
 .top svg{display:block;width:100%;height:auto}#lvl{transition:transform .5s}
@@ -47,14 +46,14 @@ label.f{display:block;font-weight:600;font-size:14px;margin-top:14px}label.f>*{m
 <div class="txt"><button class="bare" id="back" hidden>← Все поездки</button><h1 id="ttl">В дорогу</h1><p id="sub">Соберите чемодан и ничего не забудьте.</p><p class="big" id="cnt"></p></div>
 <svg viewBox="0 0 200 230" role="img" aria-label="Чемодан, который заполняется по мере сборов">
 <defs><clipPath id="c"><rect x="22" y="62" width="156" height="150" rx="20"/></clipPath></defs>
-<path d="M70 64V22a10 10 0 0 1 10-10h40a10 10 0 0 1 10 10v42" fill="none" stroke="#cfd7ff" stroke-width="9"/>
-<ellipse cx="100" cy="226" rx="92" ry="6" fill="#0b1a6b" opacity=".5"/>
-<circle cx="52" cy="217" r="9" fill="#0b1240"/><circle cx="148" cy="217" r="9" fill="#0b1240"/>
-<g clip-path="url(#c)"><rect x="22" y="62" width="156" height="150" fill="#16298f"/>
-<g id="lvl" style="transform:translateY(150px)"><rect x="22" y="62" width="156" height="160" fill="#ff6b4a"/><rect x="142" y="62" width="36" height="160" fill="#e04e2e"/><rect x="22" y="62" width="156" height="5" fill="#ffc2b2"/></g>
-<g stroke="#0b1240" stroke-opacity=".22" stroke-width="5"><path d="M54 62v150M85 62v150M116 62v150M147 62v150"/></g></g>
-<rect x="22" y="62" width="156" height="150" rx="20" fill="none" stroke="#cfd7ff" stroke-width="5"/>
-<path d="M128 40l14 26" stroke="#fff" stroke-width="3"/><g transform="rotate(14 146 88)"><rect x="128" y="64" width="38" height="54" rx="7" fill="#fff"/><circle cx="147" cy="73" r="4" fill="#1f3fd6"/><text id="pct" x="147" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#10163a">0%</text></g>
+<path d="M70 64V22a10 10 0 0 1 10-10h40a10 10 0 0 1 10 10v42" fill="none" stroke="#ff8ccb" stroke-width="7" style="filter:drop-shadow(0 0 5px #ff2e9f)"/>
+<ellipse cx="100" cy="226" rx="92" ry="6" fill="#ff2e9f" opacity=".35"/>
+<circle cx="52" cy="217" r="8" fill="#16040f" stroke="#ff8ccb" stroke-width="4"/><circle cx="148" cy="217" r="8" fill="#16040f" stroke="#ff8ccb" stroke-width="4"/>
+<g clip-path="url(#c)"><rect x="22" y="62" width="156" height="150" fill="#2b0820"/>
+<g id="lvl" style="transform:translateY(150px)"><rect x="22" y="62" width="156" height="160" fill="#ff2e9f"/><rect x="142" y="62" width="36" height="160" fill="#d3127c"/><rect x="22" y="62" width="156" height="5" fill="#ffd3ea"/></g>
+<g stroke="#ffb3dc" stroke-opacity=".28" stroke-width="5"><path d="M54 62v150M85 62v150M116 62v150M147 62v150"/></g></g>
+<rect x="22" y="62" width="156" height="150" rx="20" fill="none" stroke="#ff8ccb" stroke-width="5" style="filter:drop-shadow(0 0 6px #ff2e9f)"/>
+<path d="M128 40l14 26" stroke="#fff" stroke-width="3"/><g transform="rotate(14 146 88)"><rect x="128" y="64" width="38" height="54" rx="7" fill="#fff"/><circle cx="147" cy="73" r="4" fill="#ff2e9f"/><text id="pct" x="147" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#3a0525">0%</text></g>
 </svg></div></header>
 
 <style>
@@ -62,11 +61,11 @@ main{padding-block:22px calc(90px + env(safe-area-inset-bottom))}
 #msg{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 16px}
 .trip{display:grid;width:100%;text-align:start;gap:2px;background:none;border-bottom:1.5px solid var(--line);border-radius:0;padding:16px 0;font-weight:400}
 .trip b{font-size:20px;font-weight:800;overflow-wrap:anywhere}.trip span{color:var(--mut)}
-.bar{height:8px;border-radius:4px;background:var(--soft);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral)}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--coral);box-shadow:0 0 10px var(--coral)}
 #new{border-top:0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chips label{position:relative}.chips input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
 .chips span{display:block;padding:10px 14px;border-radius:22px;background:var(--soft);font-weight:500}
-.chips input:checked+span{background:var(--blue);color:#fff}.chips input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.chips span{border:1.5px solid var(--line)}.chips input:checked+span{background:var(--coral);border-color:var(--coral);color:#24000f;font-weight:600;box-shadow:var(--glow)}.chips input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
 </style>
 <main class="in">
 <p id="msg" role="status">Загружаю поездки…</p>
@@ -93,16 +92,16 @@ main{padding-block:22px calc(90px + env(safe-area-inset-bottom))}
 <style>
 .tools{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}
 #add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}#add select{grid-column:1/-1;order:3}
-.cat{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 6px;border-bottom:2px solid var(--ink)}.cat span{color:var(--mut);font-size:14px}
+.cat{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 6px;border-bottom:2px solid var(--coral)}.cat span{color:var(--mut);font-size:14px}
 .it{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .it label{flex:1;display:flex;align-items:center;gap:12px;padding:10px 0;min-height:52px;cursor:pointer;overflow-wrap:anywhere}
 .it input{appearance:none;flex:none;width:28px;height:28px;min-height:0;padding:0;border:2px solid var(--mut);border-radius:8px;margin:0;cursor:pointer}
-.it input:checked{background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%232a0b03' stroke-width='3.5'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--coral)}
+.it input:checked{background:var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 13l5 5 9-11' fill='none' stroke='%2324000f' stroke-width='3.5'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--coral)}
 .it.on label{color:var(--mut);text-decoration:line-through}.it em{font-style:normal;font-weight:800}.it small{font-size:13px;color:var(--mut);background:var(--soft);border-radius:8px;padding:1px 8px}
 .hide .it.on{display:none}
-dialog{border:0;border-radius:20px;padding:20px;width:min(460px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#070b22aa}
+dialog{border:1.5px solid var(--coral);box-shadow:var(--glow);border-radius:20px;padding:20px;width:min(460px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0a0007cc}
 .q{display:flex;align-items:center;gap:12px}.q b{font-size:22px;min-width:34px;text-align:center}.q button{width:52px;font-size:22px;padding:0}
-#toast{position:fixed;inset:auto 16px calc(18px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:#10163a;color:#fff;border:1px solid #4a559c;border-radius:14px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}#toast button{background:none;color:#ffb3a1}
+#toast{position:fixed;inset:auto 16px calc(18px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:#34102a;color:#fff;border:1px solid var(--coral);border-radius:14px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}#toast button{background:none;color:#ff8ccb}
 </style>
 <section id="trip" hidden>
 <form id="add"><input id="aText" aria-label="Новая вещь" placeholder="Добавить вещь" maxlength="100" autocomplete="off" enterkeyhint="done"><button class="go">Добавить</button><select id="aCat" aria-label="Раздел"></select></form>
