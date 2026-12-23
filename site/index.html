@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3a0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Музей">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<title>Музейная прогулка</title>
+<style>
+@font-face{font-family:"Manrope";src:url(manrope-cyrillic-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Manrope";src:url(manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-garamond-cyrillic-700-normal.woff2) format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Cormorant Garamond";src:url(cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:500 700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+:root{color-scheme:light dark;--wall:light-dark(#6b1f2a,#3a0f16);--wall2:light-dark(#5a1923,#2c0a10);--gold:#d4ae5a;--gold2:#8a6a24;--ink:#f6ecd9;--soft:light-dark(#ecd9bd,#cdb999);--floor:light-dark(#8a5a33,#4a2e19);--ok:#6fcf8e;--bad:#ff7a6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall2);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:980px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;flex-wrap:wrap}
+header h1{font-size:26px;color:var(--gold)}
+#hall{font-size:14px;color:var(--soft);flex:1 1 160px}
+#score{font-weight:700;font-size:15px;background:#0004;border:1px solid #d4ae5a66;padding:6px 12px;border-radius:99px}
+#dots{display:flex;gap:5px;padding:0 16px 8px}
+#dots i{flex:0 1 14px;height:6px;border-radius:3px;background:#ffffff26}
+#dots i.ok{background:var(--ok)}#dots i.bad{background:var(--bad)}#dots i.cur{background:var(--gold)}
+</style>
+<div id="app">
+<header><h1>Музейная прогулка</h1><div id="hall">Вход</div><div id="score">0 очков</div></header>
+<div id="dots"></div>
+
+<style>
+#stage{position:relative;overflow:hidden;flex:1 1 auto;min-height:min(54vh,540px);background:
+ radial-gradient(ellipse 45% 55% at 50% 30%,#ffe9b833,transparent 70%),
+ repeating-linear-gradient(90deg,var(--wall) 0 120px,var(--wall2) 120px 122px);transition:background-position .9s ease}
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:11%;background:
+ linear-gradient(#0006,transparent 30%),
+ repeating-linear-gradient(115deg,var(--floor) 0 26px,color-mix(in srgb,var(--floor) 80%,#000) 26px 28px,color-mix(in srgb,var(--floor) 88%,#fff) 28px 54px,color-mix(in srgb,var(--floor) 80%,#000) 54px 56px);background-size:auto,560px 100%;background-position:0 0,var(--fx,0px) 0;transition:background-position .9s ease;border-top:6px solid #2a160c}
+.room{position:absolute;inset:0 0 11% 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px 10px;gap:14px;transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .9s}
+.room.out{transform:translateX(-115%);opacity:.3}.room.in{transform:translateX(115%);opacity:.3}
+.lamp{width:90px;height:10px;border-radius:0 0 40px 40px;background:#1b0c06;box-shadow:0 8px 40px 10px #ffe3a055}
+.frame{padding:clamp(8px,2.4vw,16px);background:linear-gradient(135deg,#f3d88c,#a77c2c 30%,#f0cf78 55%,#7d5a1c 80%,#e8c46a);box-shadow:0 18px 40px #0009,inset 0 0 0 2px #5e4313;border-radius:3px;max-width:100%}
+.frame .mat{padding:3px;background:#2a1a08}
+.frame img{display:block;max-width:min(78vw,620px);max-height:min(40vh,380px);width:auto;height:auto;background:#222}
+.plaque{background:linear-gradient(#e9cf8d,#b48d3c);color:#2c1c05;border-radius:3px;padding:7px 14px;text-align:center;font-size:14px;line-height:1.35;box-shadow:0 4px 10px #0007;min-width:160px;max-width:min(92vw,520px)}
+.plaque b{display:block;font-size:16px}
+.plaque .q{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700}
+</style>
+<div id="stage"></div>
+
+<style>
+#panel{padding:14px 16px 22px;background:#0000002e;border-top:1px solid #d4ae5a33}
+#prompt{font-size:15px;color:var(--soft);margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:52px;padding:10px 12px;border-radius:10px;border:1px solid #d4ae5a77;background:#00000040;color:var(--ink);font-weight:600;text-align:left;line-height:1.25;transition:background .2s,transform .1s}
+.opt:hover:not(:disabled){background:#d4ae5a2a}.opt:active:not(:disabled){transform:scale(.98)}
+.opt.ok{background:#2f7d4a;border-color:var(--ok)}.opt.bad{background:#8e2b22;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.ghost{background:none;border:1px solid #d4ae5a77;color:var(--gold);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600}
+.main{width:100%;margin-top:12px;min-height:52px;border:0;border-radius:10px;background:var(--gold);color:#2a1a05;font-weight:700;font-size:17px}
+.main[hidden]{display:none}
+#fact{margin:10px 0 0;font-size:15px;color:var(--soft)}
+@media(max-width:420px){#opts{gap:8px}.opt{font-size:15px;padding:8px 10px;overflow-wrap:anywhere;hyphens:auto}header{padding-top:10px}#hall{flex-basis:100%;order:3;font-size:13px}header h1{flex:1}.card h2{font-size:32px}.card{gap:9px}}
+</style>
+<div id="panel"></div>
+</div>
+
+<style>
+.card{max-width:560px;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.card h2{font-size:clamp(34px,7vw,50px);color:var(--gold)}
+.card p{margin:0;color:var(--soft);max-width:46ch}
+.halls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.halls span{font-size:13px;border:1px solid #d4ae5a55;border-radius:99px;padding:4px 10px;color:var(--soft)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%;text-align:left}
+.res div{background:#0004;border-radius:8px;padding:6px;font-size:13px;line-height:1.3;border-left:4px solid var(--ok)}
+.res div.bad{border-left-color:var(--bad)}
+.res img{width:100%;height:80px;object-fit:cover;border-radius:4px;display:block;margin-bottom:5px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.seg button{min-height:46px;border-radius:10px;border:1px solid #d4ae5a55;background:none;color:var(--soft);font-weight:600;font-size:15px;line-height:1.2;padding:6px}
+.seg button[aria-pressed=true]{background:#d4ae5a2e;border-color:var(--gold);color:var(--ink)}
+.small{font-size:13px;color:var(--soft);opacity:.8}
+</style>
+
+<script>
+{
+const P=[
+{"id": "mona", "a": "Леонардо да Винчи", "t": "Мона Лиза", "y": "1503–1519", "m": "Лувр, Париж", "g": "ren", "w": 604, "h": 900},
+{"id": "venus", "a": "Сандро Боттичелли", "t": "Рождение Венеры", "y": "ок. 1485", "m": "Уффици, Флоренция", "g": "ren", "w": 900, "h": 565},
+{"id": "athens", "a": "Рафаэль", "t": "Афинская школа", "y": "1509–1511", "m": "Ватикан", "g": "ren", "w": 900, "h": 698},
+{"id": "adam", "a": "Микеланджело", "t": "Сотворение Адама", "y": "ок. 1512", "m": "Сикстинская капелла, Ватикан", "g": "ren", "w": 900, "h": 409},
+{"id": "urbino", "a": "Тициан", "t": "Венера Урбинская", "y": "1534", "m": "Уффици, Флоренция", "g": "ren", "w": 900, "h": 633},
+{"id": "arnolfini", "a": "Ян ван Эйк", "t": "Портрет четы Арнольфини", "y": "1434", "m": "Национальная галерея, Лондон", "g": "north", "w": 658, "h": 900},
+{"id": "garden", "a": "Иероним Босх", "t": "Сад земных наслаждений", "y": "ок. 1500", "m": "Прадо, Мадрид", "g": "north", "w": 900, "h": 512},
+{"id": "hunters", "a": "Питер Брейгель Старший", "t": "Охотники на снегу", "y": "1565", "m": "Музей истории искусств, Вена", "g": "north", "w": 900, "h": 640},
+{"id": "durer", "a": "Альбрехт Дюрер", "t": "Автопортрет в одежде, отделанной мехом", "y": "1500", "m": "Старая пинакотека, Мюнхен", "g": "north", "w": 639, "h": 900},
+{"id": "pearl", "a": "Ян Вермеер", "t": "Девушка с жемчужной серёжкой", "y": "ок. 1665", "m": "Маурицхёйс, Гаага", "g": "baroque", "w": 760, "h": 900},
+{"id": "nightwatch", "a": "Рембрандт", "t": "Ночной дозор", "y": "1642", "m": "Рейксмюсеум, Амстердам", "g": "baroque", "w": 900, "h": 732},
+{"id": "meninas", "a": "Диего Веласкес", "t": "Менины", "y": "1656", "m": "Прадо, Мадрид", "g": "baroque", "w": 782, "h": 900},
+{"id": "matthew", "a": "Караваджо", "t": "Призвание апостола Матфея", "y": "1600", "m": "Сан-Луиджи-деи-Франчези, Рим", "g": "baroque", "w": 900, "h": 850},
+{"id": "swing", "a": "Жан-Оноре Фрагонар", "t": "Качели", "y": "1767", "m": "Собрание Уоллес, Лондон", "g": "baroque", "w": 697, "h": 900},
+{"id": "may3", "a": "Франсиско Гойя", "t": "Третье мая 1808 года", "y": "1814", "m": "Прадо, Мадрид", "g": "xix", "w": 900, "h": 695},
+{"id": "liberty", "a": "Эжен Делакруа", "t": "Свобода, ведущая народ", "y": "1830", "m": "Лувр, Париж", "g": "xix", "w": 900, "h": 720},
+{"id": "wanderer", "a": "Каспар Давид Фридрих", "t": "Странник над морем тумана", "y": "ок. 1818", "m": "Кунстхалле, Гамбург", "g": "xix", "w": 702, "h": 900},
+{"id": "temeraire", "a": "Уильям Тёрнер", "t": "Последний рейс корабля «Отважный»", "y": "1839", "m": "Национальная галерея, Лондон", "g": "xix", "w": 900, "h": 668},
+{"id": "marat", "a": "Жак-Луи Давид", "t": "Смерть Марата", "y": "1793", "m": "Королевские музеи изящных искусств, Брюссель", "g": "xix", "w": 700, "h": 900},
+{"id": "impression", "a": "Клод Моне", "t": "Впечатление. Восходящее солнце", "y": "1872", "m": "Музей Мармоттан-Моне, Париж", "g": "imp", "w": 900, "h": 698},
+{"id": "galette", "a": "Пьер Огюст Ренуар", "t": "Бал в Мулен де ла Галетт", "y": "1876", "m": "Музей Орсе, Париж", "g": "imp", "w": 900, "h": 669},
+{"id": "folies", "a": "Эдуар Мане", "t": "Бар в «Фоли-Бержер»", "y": "1882", "m": "Галерея Курто, Лондон", "g": "imp", "w": 900, "h": 661},
+{"id": "jatte", "a": "Жорж Сёра", "t": "Воскресный день на острове Гранд-Жатт", "y": "1884–1886", "m": "Институт искусств, Чикаго", "g": "imp", "w": 900, "h": 599},
+{"id": "starry", "a": "Винсент ван Гог", "t": "Звёздная ночь", "y": "1889", "m": "MoMA, Нью-Йорк", "g": "imp", "w": 900, "h": 718},
+{"id": "gauguin", "a": "Поль Гоген", "t": "Откуда мы пришли? Кто мы? Куда мы идём?", "y": "1897–1898", "m": "Музей изящных искусств, Бостон", "g": "imp", "w": 900, "h": 331},
+{"id": "moulin", "a": "Анри де Тулуз-Лотрек", "t": "В «Мулен Руж»", "y": "1892–1895", "m": "Институт искусств, Чикаго", "g": "imp", "w": 900, "h": 788},
+{"id": "pompeii", "a": "Карл Брюллов", "t": "Последний день Помпеи", "y": "1833", "m": "Русский музей, Санкт-Петербург", "g": "rus", "w": 900, "h": 632},
+{"id": "wave9", "a": "Иван Айвазовский", "t": "Девятый вал", "y": "1850", "m": "Русский музей, Санкт-Петербург", "g": "rus", "w": 900, "h": 605},
+{"id": "burlaki", "a": "Илья Репин", "t": "Бурлаки на Волге", "y": "1870–1873", "m": "Русский музей, Санкт-Петербург", "g": "rus", "w": 900, "h": 416},
+{"id": "rooks", "a": "Алексей Саврасов", "t": "Грачи прилетели", "y": "1871", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 691, "h": 900},
+{"id": "morning", "a": "Иван Шишкин", "t": "Утро в сосновом лесу (с К. Савицким)", "y": "1889", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 900, "h": 609},
+{"id": "bogatyrs", "a": "Виктор Васнецов", "t": "Богатыри", "y": "1881–1898", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 900, "h": 585},
+{"id": "scream", "a": "Эдвард Мунк", "t": "Крик", "y": "1893", "m": "Национальный музей, Осло", "g": "mod", "w": 725, "h": 900},
+{"id": "kiss", "a": "Густав Климт", "t": "Поцелуй", "y": "1907–1908", "m": "Бельведер, Вена", "g": "mod", "w": 897, "h": 900},
+{"id": "dance", "a": "Анри Матисс", "t": "Танец", "y": "1910", "m": "Эрмитаж, Санкт-Петербург", "g": "mod", "w": 900, "h": 604},
+{"id": "comp7", "a": "Василий Кандинский", "t": "Композиция VII", "y": "1913", "m": "Третьяковская галерея, Москва", "g": "mod", "w": 900, "h": 598},
+{"id": "square", "a": "Казимир Малевич", "t": "Чёрный супрематический квадрат", "y": "1915", "m": "Третьяковская галерея, Москва", "g": "mod", "w": 900, "h": 900},
+{"id": "greatwave", "a": "Кацусика Хокусай", "t": "Большая волна в Канагаве", "y": "ок. 1831", "m": "гравюра; оттиски в Мет, Британском музее и др.", "g": "mod", "w": 900, "h": 605},
+{"id": "primavera", "a": "Сандро Боттичелли", "t": "Весна", "y": "ок. 1480", "m": "Уффици, Флоренция", "g": "ren", "w": 900, "h": 592},
+{"id": "ermine", "a": "Леонардо да Винчи", "t": "Дама с горностаем", "y": "ок. 1490", "m": "Музей Чарторыйских, Краков", "g": "ren", "w": 669, "h": 900},
+{"id": "sistine", "a": "Рафаэль", "t": "Сикстинская мадонна", "y": "1512–1513", "m": "Галерея старых мастеров, Дрезден", "g": "ren", "w": 657, "h": 900},
+{"id": "tempest", "a": "Джорджоне", "t": "Гроза", "y": "ок. 1508", "m": "Галереи Академии, Венеция", "g": "ren", "w": 811, "h": 900},
+{"id": "babel", "a": "Питер Брейгель Старший", "t": "Вавилонская башня", "y": "1563", "m": "Музей истории искусств, Вена", "g": "north", "w": 900, "h": 658},
+{"id": "ambassadors", "a": "Ганс Гольбейн Младший", "t": "Послы", "y": "1533", "m": "Национальная галерея, Лондон", "g": "north", "w": 900, "h": 887},
+{"id": "tulp", "a": "Рембрандт", "t": "Урок анатомии доктора Тульпа", "y": "1632", "m": "Маурицхёйс, Гаага", "g": "baroque", "w": 900, "h": 678},
+{"id": "goldfinch", "a": "Карел Фабрициус", "t": "Щегол", "y": "1654", "m": "Маурицхёйс, Гаага", "g": "baroque", "w": 589, "h": 900},
+{"id": "cavalier", "a": "Франс Халс", "t": "Смеющийся кавалер", "y": "1624", "m": "Собрание Уоллес, Лондон", "g": "baroque", "w": 739, "h": 900},
+{"id": "cythera", "a": "Антуан Ватто", "t": "Паломничество на остров Киферу", "y": "1717", "m": "Лувр, Париж", "g": "baroque", "w": 900, "h": 591},
+{"id": "arcadia", "a": "Никола Пуссен", "t": "Аркадские пастухи", "y": "ок. 1638", "m": "Лувр, Париж", "g": "baroque", "w": 900, "h": 641},
+{"id": "medusa", "a": "Теодор Жерико", "t": "Плот «Медузы»", "y": "1818–1819", "m": "Лувр, Париж", "g": "xix", "w": 900, "h": 614},
+{"id": "odalisque", "a": "Жан Огюст Доминик Энгр", "t": "Большая одалиска", "y": "1814", "m": "Лувр, Париж", "g": "xix", "w": 900, "h": 503},
+{"id": "haywain", "a": "Джон Констебл", "t": "Телега для сена", "y": "1821", "m": "Национальная галерея, Лондон", "g": "xix", "w": 900, "h": 626},
+{"id": "horatii", "a": "Жак-Луи Давид", "t": "Клятва Горациев", "y": "1784", "m": "Лувр, Париж", "g": "xix", "w": 900, "h": 698},
+{"id": "ophelia", "a": "Джон Эверетт Милле", "t": "Офелия", "y": "1851–1852", "m": "Тейт, Лондон", "g": "xix", "w": 900, "h": 612},
+{"id": "gleaners", "a": "Жан-Франсуа Милле", "t": "Сборщицы колосьев", "y": "1857", "m": "Музей Орсе, Париж", "g": "xix", "w": 900, "h": 673},
+{"id": "cards", "a": "Поль Сезанн", "t": "Игроки в карты", "y": "1890-е", "m": "Музей Орсе, Париж", "g": "imp", "w": 900, "h": 738},
+{"id": "ballet", "a": "Эдгар Дега", "t": "Танцевальный класс", "y": "1870-е", "m": "Музей Орсе, Париж", "g": "imp", "w": 784, "h": 900},
+{"id": "parasol", "a": "Клод Моне", "t": "Женщина с зонтиком", "y": "1875", "m": "Национальная галерея искусства, Вашингтон", "g": "imp", "w": 724, "h": 900},
+{"id": "boating", "a": "Пьер Огюст Ренуар", "t": "Завтрак гребцов", "y": "1880–1881", "m": "Собрание Филлипса, Вашингтон", "g": "imp", "w": 900, "h": 667},
+{"id": "cafe", "a": "Винсент ван Гог", "t": "Ночная терраса кафе", "y": "1888", "m": "Музей Крёллер-Мюллер, Оттерло", "g": "imp", "w": 722, "h": 900},
+{"id": "rainy", "a": "Гюстав Кайботт", "t": "Парижская улица в дождливую погоду", "y": "1877", "m": "Институт искусств, Чикаго", "g": "imp", "w": 900, "h": 682},
+{"id": "cradle", "a": "Берта Моризо", "t": "Колыбель", "y": "1872", "m": "Музей Орсе, Париж", "g": "imp", "w": 700, "h": 900},
+{"id": "peaches", "a": "Валентин Серов", "t": "Девочка с персиками", "y": "1887", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 794, "h": 900},
+{"id": "demon", "a": "Михаил Врубель", "t": "Демон сидящий", "y": "1890", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 900, "h": 478},
+{"id": "unknown", "a": "Иван Крамской", "t": "Неизвестная", "y": "1883", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 900, "h": 678},
+{"id": "trinity", "a": "Андрей Рублёв", "t": "Троица", "y": "начало XV века", "m": "Троице-Сергиева лавра, Сергиев Посад", "g": "rus", "w": 722, "h": 900},
+{"id": "dnieper", "a": "Архип Куинджи", "t": "Лунная ночь на Днепре", "y": "1880", "m": "Русский музей, Санкт-Петербург", "g": "rus", "w": 900, "h": 653},
+{"id": "peace", "a": "Исаак Левитан", "t": "Над вечным покоем", "y": "1894", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 900, "h": 645},
+{"id": "redhorse", "a": "Кузьма Петров-Водкин", "t": "Купание красного коня", "y": "1912", "m": "Третьяковская галерея, Москва", "g": "rus", "w": 900, "h": 792},
+{"id": "dream", "a": "Анри Руссо", "t": "Сон", "y": "1910", "m": "MoMA, Нью-Йорк", "g": "mod", "w": 900, "h": 613},
+{"id": "adele", "a": "Густав Климт", "t": "Портрет Адели Блох-Бауэр I", "y": "1907", "m": "Новая галерея, Нью-Йорк", "g": "mod", "w": 900, "h": 900},
+{"id": "horses", "a": "Франц Марк", "t": "Большие синие лошади", "y": "1911", "m": "Центр искусств Уокера, Миннеаполис", "g": "mod", "w": 900, "h": 517},
+{"id": "boogie", "a": "Пит Мондриан", "t": "Бродвей буги-вуги", "y": "1942–1943", "m": "MoMA, Нью-Йорк", "g": "mod", "w": 898, "h": 900},
+{"id": "twitter", "a": "Пауль Клее", "t": "Щебечущая машина", "y": "1922", "m": "MoMA, Нью-Йорк", "g": "mod", "w": 663, "h": 900},
+{"id": "gothic", "a": "Грант Вуд", "t": "Американская готика", "y": "1930", "m": "Институт искусств, Чикаго", "g": "mod", "w": 745, "h": 900},
+{"id": "luxe", "a": "Анри Матисс", "t": "Роскошь, покой и наслаждение", "y": "1904", "m": "Музей Орсе, Париж", "g": "riv", "w": 900, "h": 743},
+{"id": "delft", "a": "Ян Вермеер", "t": "Вид Делфта", "y": "ок. 1660", "m": "Маурицхёйс, Гаага", "g": "baroque", "w": 900, "h": 747},
+{"id": "suvorov", "a": "Василий Суриков", "t": "Переход Суворова через Альпы", "y": "1899", "m": "Русский музей, Санкт-Петербург", "g": "rus", "w": 670, "h": 900},
+{"id": "antibes", "a": "Клод Моне", "t": "Антиб", "y": "1888", "m": "Галерея Курто, Лондон", "g": "riv", "w": 900, "h": 642},
+{"id": "signac", "a": "Поль Синьяк", "t": "Порт Сен-Тропе", "y": "1901–1902", "m": "Национальный музей западного искусства, Токио", "g": "riv", "w": 900, "h": 716},
+{"id": "pine", "a": "Поль Синьяк", "t": "Сосна в Сен-Тропе", "y": "1909", "m": "ГМИИ им. Пушкина, Москва", "g": "riv", "w": 900, "h": 718},
+{"id": "cloud", "a": "Поль Синьяк", "t": "Розовое облако, Антиб", "y": "1916", "m": "частное собрание", "g": "riv", "w": 900, "h": 724},
+{"id": "cypress", "a": "Анри Эдмон Кросс", "t": "Кипарисы в Кань", "y": "1908", "m": "Музей Орсе, Париж", "g": "riv", "w": 900, "h": 728},
+{"id": "evening", "a": "Анри Эдмон Кросс", "t": "Вечерний воздух", "y": "ок. 1893", "m": "Музей Орсе, Париж", "g": "riv", "w": 900, "h": 635},
+{"id": "cagnes", "a": "Хаим Сутин", "t": "Вид Кань", "y": "1920-е", "m": "Метрополитен-музей, Нью-Йорк", "g": "riv", "w": 900, "h": 743},
+{"id": "bath", "a": "Пьер Боннар", "t": "Обнажённая в ванне", "y": "ок. 1940–1946", "m": "Музей Карнеги, Питтсбург", "g": "riv", "w": 900, "h": 719},
+{"id": "farm", "a": "Пьер Огюст Ренуар", "t": "Ферма в Коллет, Кань", "y": "1908–1914", "m": "Метрополитен-музей, Нью-Йорк", "g": "riv", "w": 900, "h": 758},
+{"id": "gypsy", "a": "Амедео Модильяни", "t": "Цыганка с ребёнком", "y": "1919", "m": "Национальная галерея искусства, Вашингтон", "g": "riv", "w": 565, "h": 900}
+];
+const HALLS=[
+ {n:"Возрождение",g:["ren","north"]},
+ {n:"Барокко и рококо",g:["baroque"]},
+ {n:"Романтизм и классицизм",g:["xix"]},
+ {n:"Импрессионизм и после",g:["imp"]},
+ {n:"Русская живопись",g:["rus"]},
+ {n:"Модерн и авангард",g:["mod"]},
+ {n:"Лазурный Берег",g:["riv"]}];
+const ROM=["I","II","III","IV","V","VI","VII"];
+const $=i=>document.getElementById(i);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+// Режим: a — автор, t — название. Рекорды в процентах, отдельно для каждого режима; старый рекорд был из 1200 очков.
+const set=Object.assign({mode:"a",per:2},ls.get("museum-set",{}));
+const best=ls.get("museum-best2",null)||{a:Math.round((+ls.get("museum-best",0)||0)/12),t:0};
+let seen=ls.get("museum-seen",[]);
+const title=p=>p.t.replace(/\s*\(с .*\)$/,"");
+const val=p=>S.mode==="t"?title(p):p.a;
+let S;
+let fx=0;
+
+function newTour(){
+ const tour=[];
+ HALLS.forEach((h,hi)=>{
+  // сначала картины, которых давно не было
+  const pool=sh(P.filter(p=>h.g.includes(p.g))).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id)).slice(0,set.per);
+  seen=seen.filter(id=>!pool.some(p=>p.id===id)).concat(pool.map(p=>p.id));
+  pool.forEach(p=>{
+   const v=set.mode==="t"?title:q=>q.a;
+   const same=sh(P.filter(q=>h.g.includes(q.g)&&v(q)!==v(p)).map(v));
+   const other=sh(P.filter(q=>v(q)!==v(p)&&!same.includes(v(q))).map(v));
+   const wrong=[...new Set([...same,...other])].slice(0,3);
+   tour.push({id:p.id,hall:hi,opts:sh([v(p),...wrong]),pick:null,hint:false});
+  });
+ });
+ ls.set("museum-seen",seen);
+ return {phase:"play",mode:set.mode,i:0,score:0,tour};
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function roomHTML(cls){
+ const t=S.tour[S.i],p=byId[t.id],done=t.pick!==null;
+ let pl;const ask=S.mode==="t"?"Название?":"Автор?";
+ if(done) pl=`<b>${esc(p.a)}</b>«${esc(p.t)}», ${esc(p.y)}<br>${esc(p.m)}`;
+ else if(t.hint) pl=`<span class="q">${ask}</span><br>${S.mode==="t"?esc(p.a)+", "+esc(p.y):esc(p.y)+" · "+esc(p.m)}`;
+ else pl=`<span class="q">${ask}</span>`;
+ return `<div class="room ${cls}"><div class="lamp"></div><div class="frame"><div class="mat"><img src="img/${p.id}.jpg" width="${p.w}" height="${p.h}" alt="Картина в раме"></div></div><div class="plaque">${pl}</div></div>`;
+}
+
+function header(){
+ const t=S.tour[S.i];
+ $("score").textContent=S.score+" очков";
+ $("hall").textContent=S.phase==="play"?`Зал ${ROM[t.hall]} · ${HALLS[t.hall].n} · картина ${S.i+1} из ${S.tour.length}`:S.phase==="end"?"Выход":"Вход";
+ $("dots").innerHTML=S.phase==="intro"?"":S.tour.map((x,k)=>{
+  const p=byId[x.id];const c=x.pick===null?(k===S.i&&S.phase==="play"?"cur":""):(x.pick===val(p)?"ok":"bad");
+  return `<i class="${c}"></i>`}).join("");
+}
+
+function panel(){
+ const t=S.tour[S.i],p=byId[t.id],done=t.pick!==null;
+ const right=done&&t.pick===val(p);
+ const msg=!done?(S.mode==="t"?"Как называется эта картина?":"Кто написал эту картину?"):right?(t.hint?"Верно! +50 (с подсказкой)":"Верно! +100"):(S.mode==="t"?"Мимо. Это «"+esc(title(p))+"»":"Мимо. Автор — "+esc(p.a));
+ $("panel").innerHTML=`<div id="prompt"><span>${msg}</span>${!done&&!t.hint?`<button class="ghost" id="hint">Подсказка: ${S.mode==="t"?"автор и год":"год и музей"}</button>`:""}</div>
+ <div id="opts">${t.opts.map((o,k)=>{
+  let c="opt";if(done){if(o===val(p))c+=" ok";else if(o===t.pick)c+=" bad"}
+  return `<button class="${c}" data-k="${k}" ${done?"disabled":""}>${esc(o)}</button>`}).join("")}</div>
+ <button class="main" id="next" ${done?"":"hidden"}>${S.i===S.tour.length-1?"К выходу →":(S.tour[S.i+1].hall!==t.hall?"В следующий зал →":"К следующей картине →")}</button>`;
+ if(done) setTimeout(()=>$("next")?.focus({preventScroll:true}),50);
+}
+
+function render(){
+ header();
+ if(S.phase==="intro") return intro();
+ if(S.phase==="end") return end();
+ $("stage").innerHTML=roomHTML("");
+ panel();
+ preload();
+}
+function preload(){const n=S.tour[S.i+1];if(n){const im=new Image();im.src="img/"+n.id+".jpg"}}
+
+function intro(){
+ $("stage").innerHTML=`<div class="room"><div class="card"><h2>Добро пожаловать в музей</h2>
+ <p>Семь залов, в каждом ${set.per===3?"три картины":"две картины"}. Угадай ${set.mode==="t"?"название":"автора"} каждой. Верный ответ — 100 очков, с подсказкой — 50.</p>
+ <div class="halls">${HALLS.map((h,k)=>`<span>${ROM[k]}. ${h.n}</span>`).join("")}</div>
+ ${best[set.mode]?`<p class="small">Лучший результат: ${best[set.mode]}%</p>`:""}</div></div>`;
+ const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${set[k]===v}">${n}</button>`).join("")}</div>`;
+ $("panel").innerHTML=seg("mode",[["a","Угадать автора"],["t","Угадать название"]])+seg("per",[[2,`Короткая, ${HALLS.length*2} картин`],[3,`Длинная, ${HALLS.length*3} картина`]])+`<button class="main" id="start">Купить билет и войти</button><p class="small" style="text-align:center;margin:8px 0 0">В коллекции ${P.length} картин, каждая экскурсия собирается заново.</p>`;
+}
+
+function end(){
+ const ok=S.tour.filter(t=>t.pick===val(byId[t.id])).length;
+ const pc=Math.round(S.score/S.tour.length);let rec=false;if(pc>best[S.mode]){rec=true;best[S.mode]=pc;ls.set("museum-best2",best)}
+ const verdict=ok>=S.tour.length*.9?"Уровень хранителя музея":ok>=S.tour.length*.65?"Знаток живописи":ok>=S.tour.length*.4?"Внимательный посетитель":"Есть повод вернуться в музей";
+ $("stage").innerHTML=`<div class="room" style="overflow:auto;justify-content:flex-start"><div class="card"><h2>${S.score} очков</h2>
+ <p>${ok} из ${S.tour.length} верно · ${verdict}${rec?" · новый рекорд!":""}</p>
+ <div class="res">${S.tour.map(t=>{const p=byId[t.id];return `<div class="${t.pick===val(p)?"":"bad"}"><img src="img/${p.id}.jpg" alt=""><b>${esc(p.a)}</b><br>${esc(p.t)}</div>`}).join("")}</div></div></div>`;
+ $("panel").innerHTML=`<button class="main" id="again">Новая экскурсия</button><button class="ghost" id="lobby" style="display:block;margin:10px auto 0">Сменить режим</button>`;
+}
+
+function answer(k){
+ const t=S.tour[S.i];if(t.pick!==null)return;
+ t.pick=t.opts[k];
+ if(t.pick===val(byId[t.id]))S.score+=t.hint?50:100;
+ const tmp=document.createElement("div");tmp.innerHTML=roomHTML("");$("stage").querySelector(".room:last-child .plaque").replaceWith(tmp.querySelector(".plaque"));
+ header();panel();
+}
+
+function walk(to){
+ const st=$("stage"),old=st.querySelector(".room");
+ const go=()=>{fx-=420;st.style.setProperty("--fx",fx+"px");st.style.backgroundPosition=`0 0,${fx/3}px 0`;};
+ to();
+ const tmp=document.createElement("div");tmp.innerHTML=S.phase==="play"?roomHTML("in"):"";
+ const nr=tmp.firstChild;
+ header();
+ if(!nr||matchMedia("(prefers-reduced-motion:reduce)").matches){render();return}
+ st.appendChild(nr);nr.getBoundingClientRect();
+ go();old.classList.add("out");nr.classList.remove("in");
+ setTimeout(()=>{old.remove()},900);
+ panel();preload();
+}
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.set){set[b.dataset.set]=b.dataset.set==="per"?+b.dataset.v:b.dataset.v;ls.set("museum-set",set);intro();document.querySelector(`[data-set="${b.dataset.set}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true})}
+ else if(b.id==="lobby"){S={phase:"intro",i:0,score:0,tour:[]};render()}
+ else if(b.id==="start"||b.id==="again"){S=newTour();render();}
+ else if(b.id==="hint"){S.tour[S.i].hint=true;$("stage").innerHTML=roomHTML("");panel();}
+ else if(b.dataset.k!==undefined)answer(+b.dataset.k);
+ else if(b.id==="next"){
+  if(S.i===S.tour.length-1){S.phase="end";render();}
+  else walk(()=>{S.i++});
+ }
+ window.claude?.hot?.snapshot?.(()=>S);
+});
+document.addEventListener("keydown",e=>{
+ if(!S||S.phase!=="play")return;
+ if(/^[1-4]$/.test(e.key))answer(+e.key-1);
+});
+
+function start(d){S=d&&d.tour?{mode:"a",...d}:{phase:"intro",i:0,score:0,tour:[]};render();window.claude?.hot?.snapshot?.(()=>S)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>navigator.serviceWorker?.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('photos')).catch(()=>{})</script>
+</body>
+</html>
