@@ -1,0 +1,11 @@
+/* игра по сети */
+#nets{margin:0 0 20px;padding:0 0 18px;border-bottom:1px solid #8d5a3c}#nets p{margin:0 0 12px}
+.ng{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px;padding:10px 12px;background:rgba(20,6,8,.28);border-radius:4px}#nets .ng p{flex:1 1 180px;min-width:0;margin:0;overflow-wrap:anywhere}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin:8px 0}.seats button{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 10px;min-width:0}.seats img{width:42px;height:42px;object-fit:contain;flex:none}.seats span{min-width:0;overflow-wrap:anywhere}.seats small{display:block;font-weight:400;font-size:13px}.seats button:disabled{opacity:.55}
+.nm{display:block;font-weight:700;margin:12px 0 16px}.nm input,.lnk input{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:10px 12px;font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:#fffaf0;border:2px solid #a98a5c;border-radius:4px}
+.lnk{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:12px 0 6px}.lnk input{flex:1 1 230px;width:auto;min-width:0;margin:0}
+dialog p.err{color:#a01f2c;font-weight:700;min-height:1.3em}
+ul.who li{display:flex;gap:12px;align-items:center}ul.who img{width:46px;height:46px;object-fit:contain;flex:none}ul.who span{flex:1;min-width:0;overflow-wrap:anywhere}ul.who em{font-style:normal;font-size:14px;color:#7a5a3a}ul.who em.on{color:#2f7a3a;font-weight:700}
+.nm2{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #c9b98f}#t-ro{margin:0;padding:10px 16px;background:#e8b923;color:#2a1a10;font-weight:700}
+#who{max-width:calc(100% - 28px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.seats{grid-template-columns:repeat(2,minmax(0,1fr))}.seats button{padding:5px 6px;gap:6px;font-size:14px}.seats img{width:34px;height:34px}.lnk button{flex:1 1 100%}}

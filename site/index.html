@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Район на район</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Oswald:wght@500;600&family=PT+Sans:wght@400;700&family=Russo+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="net.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#5a141c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Район"><meta name="robots" content="noindex"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-rub" viewBox="0 0 24 24"><path fill="#e8dfc4" d="M2 6h20v12H2z"/><path fill="#a5563f" d="M3.5 7.5h17v9h-17z"/><circle cx="12" cy="12" r="3.2" fill="#f1ead6"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path fill="#4f9a60" d="M10 2h4v6c0 1.500 3 2.500 3 5v9H7v-9c0-2.500 3-3.500 3-5z"/><path fill="#e8e2d0" d="M7 14h10v5H7z"/></symbol>
+<symbol id="i-brd" viewBox="0 0 24 24"><path fill="#d6a665" d="M2 9l14-6 6 3-14 6z"/><path fill="#a87840" d="M2 9l6 3v4l-6-3zM22 6v4L8 16v-4z"/><path fill="#c08c4e" d="M2 14l6 3v4l-6-3zM22 11v4L8 21v-4z"/></symbol>
+<symbol id="i-brk" viewBox="0 0 24 24"><path fill="#c9684c" d="M2 5h9v6H2zM13 5h9v6h-9zM7 13h10v6H7z"/><path fill="#8f4330" d="M2 10h9v1H2zM13 10h9v1h-9zM7 18h10v1H7z"/></symbol>
+<symbol id="i-met" viewBox="0 0 24 24"><path fill="#aab5bd" d="M3 4h18v4h-7v8h7v4H3v-4h7V8H3z"/><path fill="#6d7880" d="M3 7h18v1H3zM3 19h18v1H3z"/></symbol>
+<symbol id="i-usd" viewBox="0 0 24 24"><path fill="#a9c79a" d="M2 6h20v12H2z"/><path fill="#4d7a4a" d="M3.500 7.500h17v9h-17z"/><path fill="#e3efd8" d="M11.200 8.500h1.600v1h1.700v1.300h-3.300v.7h2.300c1.600 0 1.600 3 0 3h-.7v1h-1.600v-1H9.500v-1.300h3.300v-.7h-2.300c-1.600 0-1.600-3 0-3h.7z"/></symbol>
+</defs></svg>
+<div id="app"><header id="top"></header>
+<main><canvas id="map" aria-label="Карта города"></canvas><p id="hint"></p><p id="who" hidden></p></main>
+<aside id="side"><canvas id="mini" width="448" height="224" aria-label="Мини-карта"></canvas><div id="hero"></div>
+<nav><button id="b-town">Район</button><button id="b-dip">Соседи</button><button id="b-book" class="bk">Книга примет</button><button id="b-log">Новости</button><button id="b-menu">Меню</button></nav><button id="b-end" class="go">Закончить день</button></aside></div>
+<section id="battle" hidden><div id="btop"><div id="bh0"></div><p id="blog"></p><div id="bh1"></div></div><div id="bfield"><canvas id="bc" aria-label="Поле боя"></canvas></div>
+<div id="bbar"><div id="bq"></div><div id="bi"></div><div id="bs"></div><div id="bb"><button id="bw">Ждать</button><button id="bd">Защита</button><button id="ba">Автобой</button><button id="bf">Уехать</button></div></div></section>
+<section id="town" hidden></section>
+<section id="start"><div class="card"><h1>Район на район</h1><p>Москва, 1994 год. Восемь районов, восемь бригадиров и восемь автобусов ЛиАЗ. Помирите город или соберите его под собой.</p>
+<h3>Цель игры</h3><div id="goals"></div><p id="goalt"></p><h3>Размер карты</h3><div id="sizes"></div><p id="sizet"></p><h3>Время года</h3><div id="seas"></div><p id="seat"></p><h3>Кто играет</h3><div id="rows"></div><p id="snote"></p><div class="acts"><button id="s-cont" hidden>Продолжить партию</button><button id="s-mus">Музыка</button><button id="s-3d">Графика</button><button id="s-go" class="go">Завести мотор</button></div></div></section>
+<div id="load"><i></i><b>Заводим мотор</b></div>
+<dialog id="dlg"></dialog>
+<script src="js/data.js"></script><script src="js/g3m.js"></script><script src="js/g3.js"></script><script src="js/art.js"></script><script src="js/world.js"></script><script src="js/view.js"></script><script src="js/light.js"></script><script src="js/field.js"></script><script src="js/battle.js"></script><script src="js/yard.js"></script><script src="js/ui.js"></script><script src="js/net.js"></script></body></html>
