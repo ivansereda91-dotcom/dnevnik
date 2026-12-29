@@ -79,8 +79,8 @@ def new(b, ip):
     if len(made[ip]) >= 30: raise Err(429, 'Слишком много новых партий за день')
     con.execute('DELETE FROM games WHERE ts<?', (now - KEEP,))
     if con.execute('SELECT COUNT(*) FROM games').fetchone()[0] >= MAX_GAMES: raise Err(503, 'На сервере слишком много партий')
-    cfg = {'sz': b.get('sz'), 'sea': b.get('sea'), 'mis': b.get('mis')}
-    if cfg['sz'] not in ('L', 'XL', 'XXL') or cfg['sea'] not in ('win', 'spr', 'sum', 'aut') or not re.fullmatch('[a-z]{2,12}', str(cfg['mis'])): raise Err(400, 'Неверный запрос')
+    cfg = {'city': b.get('city', 'msk'), 'sz': b.get('sz'), 'sea': b.get('sea'), 'mis': b.get('mis')}
+    if cfg['city'] not in ('msk', 'spb') or cfg['sz'] not in ('L', 'XL', 'XXL') or cfg['sea'] not in ('win', 'spr', 'sum', 'aut') or not re.fullmatch('[a-z]{2,12}', str(cfg['mis'])): raise Err(400, 'Неверный запрос')
     i, n, tok = num(b.get('i'), 0, SEATS - 1), name(b.get('name')), secrets.token_urlsafe(18)
     while True:
         code = ''.join(secrets.choice(ABC) for _ in range(7))

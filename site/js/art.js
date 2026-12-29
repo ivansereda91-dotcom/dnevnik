@@ -455,7 +455,7 @@ function iconC(k){const key='I'+k;if(!SPR[key]){const c=document.createElement('
 const iconURL=k=>SPR['J'+k]||(SPR['J'+k]=iconC(k).toDataURL());
 // ---------- кэш спрайтов ----------
 const SPR={};
-function sprite(key,bx,by,bw,bh,fn){if(SPR[key])return SPR[key];const z=G3?g3sprite(key):null;if(z&&!z.wait)return z;const W=Math.ceil(bw*SS),H=Math.ceil(bh*SS),big=key[0]==='o';let c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:big});g.scale(SS,SS);g.translate(-bx,-by);const out={x:bx,y:by,w:bw,h:bh};fn(g);
+function sprite(key,bx,by,bw,bh,fn){if(SPR[key])return SPR[key];const z=G3||g3spb(key)?g3sprite(key):null;if(z&&!z.wait)return z;const W=Math.ceil(bw*SS),H=Math.ceil(bh*SS),big=key[0]==='o';let c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:big});g.scale(SS,SS);g.translate(-bx,-by);const out={x:bx,y:by,w:bw,h:bh};fn(g);
  if(big){g.setTransform(1,0,0,1,0,0);const D=g.getImageData(0,0,W,H).data,w=Math.floor(bw),h=Math.floor(bh),a=out.a=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)a[y*w+x]=D[((y*SS)*W+x*SS)*4+3];out.aw=w;const d=document.createElement('canvas');d.width=W;d.height=H;d.getContext('2d').drawImage(c,0,0);c=d}out.c=c;if(z)z.wait.then(im=>{if(im&&G3&&SPR[key]===out)g3cut(im,z.q,out,z.big)});return SPR[key]=out}
 // позы: w0..w3 шаги, a0 замах, a1 удар, h отшатнулся
 const POSE={w0:{step:1},w1:{step:.001},w2:{step:-1},w3:{step:.001},a0:{arm:-1.05,lean:-.1,step:-.4},a1:{arm:.55,lean:.17,step:.75},h:{lean:-.2,arm:-.3}};

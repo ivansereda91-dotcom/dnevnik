@@ -10,7 +10,8 @@ const SIZES={L:{x:[],y:[],n:'L',ad:'Обычная карта: 96 на 96 кле
  XXL:{x:[[19,18],[49,18],[68,18],[86,18]],y:[[17,24],[51,12],[63,12],[75,24]],n:'XXL',ad:'Втрое больше обычной: 168 на 168 клеток. Соседи далеко, партия будет долгой.'}};
 let MSZ='L',MX=[],MY=[],MRY=0,XP=[];
 const mpf=(B,v)=>{let a=0;for(const[c,w]of B)if(v>=c)a+=w;return v+a},unm=(B,v)=>{let a=0;for(const[c,w]of B){const s=c+a;if(v<s)break;if(v<s+w)return[c,(v-s)/w];a+=w}return[v-a,0]};
-const fx=v=>mpf(MX,v),fy=v=>mpf(MY,v),ux=v=>unm(MX,v)[0],uy=v=>unm(MY,v)[0],KM=()=>N*N/9216;
+let CITY='msk'; // город: msk или spb (city.js)
+const fx=v=>CITY==='spb'?Math.round(v*N/96):mpf(MX,v),fy=v=>CITY==='spb'?Math.round(v*N/96):mpf(MY,v),ux=v=>CITY==='spb'?v*96/N:unm(MX,v)[0],uy=v=>CITY==='spb'?v*96/N:unm(MY,v)[0],KM=()=>N*N/9216;
 const iB1=(B,v)=>{let a=0;for(const[c,w]of B){if(v>=c+a&&v<c+a+w)return true;a+=w}return false},iB=(x,y)=>iB1(MX,x)||iB1(MY,y); // клетка на новой земле
 const riverY=x=>{const[u,t]=unm(MX,x);return 32+MRY+1.1*Math.sin(u*.28)+.5*Math.sin(u*.6+1)+(t?1.1*Math.sin(t*6.2832):0)}, RW=1.35;
 let LAKES=[[43,20,2.4,2],[11,43.6,3.1,1.9],[34.5,43.6,2.8,1.8],[40.5,56,3.6,2.6],[62.5,55,2.9,2.3],[52.5,44,3,1.9],[90,20,2.5,1.8],[77,44.2,3.2,2.2],[88,56,3.2,2.8],[64,68,3.6,2.5],[39,80,3.8,2.8],[77.8,81,3.4,2.2],[23.5,82,2.5,1.6]];
@@ -61,12 +62,13 @@ let BLD=[
  ['stalls',80,70,2,1,'f'],['kiosk',73,72,1,1,'f'],['kiosk',80,65,1,1,'f'],['hr',84,65,5,2,0,{v:0}],['hr',84,68,5,2,0,{v:2}],['garage',84,71,5,1,0,{v:1}],['garage',71,70,5,1,0,{v:2}],['stekl',91,66,2,2,'f'],['azs',91,72,2,1,'f'],['izba',72,76,2,2,0,{v:3}],['izba',85,76,2,2,0,{v:5}],['izba',88,76,2,2,0,{v:0}],['factory',91,77,2,4,'f'],['saw',85,81,3,2,'f'],['fish',72,80,2,2,'f'],['izba',72,88,2,2,0,{v:1}],['izba',76,88,2,2,0,{v:4}],['hut',81,89,2,2,'r'],['spring',88,89,1,1,'f'],
  // миссия: терем Деда Мороза в середине карты
  ['terem',39,44,5,4,'f']
-];const TEREM=BLD.length-1,RIGA=BLD.findIndex(b=>b[0]==='riga'); // Рижский рынок стоит на месте прежнего рынка, номера зданий не меняются
-const BASE={LAKES,ROADS,BRIDGES,FERRY,BLD};
-function setSize(k){k=SIZES[k]?k:'L';if(k===MSZ&&W.surf)return false;MSZ=k;const Z=SIZES[k];MX=Z.x;MY=Z.y;N=96+MX.reduce((a,b)=>a+b[1],0);MRY=mpf(MY,32)-32;XP=[];
+];let TEREM=BLD.length-1,RIGA=BLD.findIndex(b=>b[0]==='riga'); // Рижский рынок стоит на месте прежнего рынка, номера зданий не меняются
+const BASE={LAKES,ROADS,BRIDGES,FERRY,BLD,TEREM,RIGA};
+function setSize(k,c){c=CITIES[c]?c:'msk';k=SIZES[k]?k:'L';if(k===MSZ&&c===CITY&&W.surf)return false;setCity(c);MSZ=k;const Z=SIZES[k];
+ if(c==='spb'){MX=[];MY=[];MRY=0;N={L:96,XL:132,XXL:168}[k];spbMap()}else{MX=Z.x;MY=Z.y;N=96+MX.reduce((a,b)=>a+b[1],0);MRY=mpf(MY,32)-32;XP=[];
  LAKES=BASE.LAKES.map(l=>[fx(l[0]),fy(l[1]),l[2],l[3]]);ROADS=BASE.ROADS.map(q=>[fx(q[0]),fy(q[1]),fx(q[2]),fy(q[3]),q[4]]);BRIDGES=BASE.BRIDGES.map(fx);
  FERRY=BASE.FERRY.map(f=>({x:fx(f.x),n:fy(f.n),s:fy(f.s),a:fy(f.a),b:fy(f.b)}));BLD=BASE.BLD.map(b=>[b[0],fx(b[1]),fy(b[2]),...b.slice(3)]);
- if(k!=='L')growMap();buildWorld();gox=N*TW;fogC=null;View.fogDirty=true;View.pk=null;View.raft=[];return true}
+ if(k!=='L')growMap()}buildWorld();WCL=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(W.surf[idx(x,y)]===3)WCL.push([x,y]);gox=N*TW;fogC=null;View.fogDirty=true;View.pk=null;View.raft=[];return true}
 function growMap(){ // новые дороги, озёра и дома в полосах. Всё по постоянному зерну: карта размера всегда одна и та же
  const r=rngOf(N*31+5),seg=(hor,at,a,b)=>{let s=a,t=null;for(let i=a;i<=b+1;i++){const x=hor?i:at,y=hor?at:i,k=i>b||isWater(x,y)?null:isSouth(x,y)?1:0;if(k!==t){if(t!==null&&i-s>2)ROADS.push(hor?[s,at,i-1,at,t]:[at,s,at,i-1,t]);s=i;t=k}}};
  let a=0;const VX=[];for(const[c,w]of MX){const s=c+a;a+=w;for(let q=8,j=0;q<w;q+=9,j++){const X=s+q;ROADS.push([X,1,X,fy(j%2?28:38),0]);if(!(j%2)){VX.push(X);BRIDGES.push(X);seg(false,X,fy(39),fy(90));BLD.push(['gai',X-1,fy(28),1,1,'r'],['gai',X-1,fy(62)-1,1,1,'r'])}}}
@@ -84,39 +86,39 @@ function growMap(){ // новые дороги, озёра и дома в пол
   if(b[0]==='izba'&&r()<.75)XP.push([['garden','garden','garden','hay','well','shed'][r()*6|0],x+2,y+(r()*2|0),r()*3|0]);if(b[0]==='hr'&&r()<.45)XP.push(['car',x+b[3],y+(r()*2|0),4*(r()*3|0),['#c9b98c','#6f8f9a','#7a3b30','#9fae86','#d8d2c0','#5b6f8f','#b5703a','#4f6b52'][r()*8|0]])}}
 const W={surf:null,blk:null,trees:[],props:[],lanes:[],obst:null};
 // лесная половина карты; остальное город
-const isSouth=(x,y)=>isS0(ux(x),uy(y)),isS0=(x,y)=>y>33&&!(x<19&&y>49)&&!(x<32&&y>66)&&!(x>70&&y>62&&y<74);
-function isWater(x,y){const X=x+.5,Y=y+.5;if(Math.abs(Y-riverY(X))<RW+.25)return true;return LAKES.some(l=>((X-l[0])/(l[2]+.2))**2+((Y-l[1])/(l[3]+.2))**2<1)}
-function entry(b){return b[5]==='r'?[b[1]+b[3],b[2]+(b[4]>>1)]:b[5]?[b[1]+(b[3]>>1),b[2]+b[4]]:null}
+const isSouth=(x,y)=>isS0(ux(x),uy(y)),isS0=(x,y)=>CITY==='spb'?spbWild(x,y):y>33&&!(x<19&&y>49)&&!(x<32&&y>66)&&!(x>70&&y>62&&y<74);
+function isWater(x,y){if(CITY==='spb')return inb(x,y)&&!!WAT[idx(x,y)];const X=x+.5,Y=y+.5;if(Math.abs(Y-riverY(X))<RW+.25)return true;return LAKES.some(l=>((X-l[0])/(l[2]+.2))**2+((Y-l[1])/(l[3]+.2))**2<1)}
+function entry(b){if(b[6]&&b[6].en)return b[6].en;return b[5]==='r'?[b[1]+b[3],b[2]+(b[4]>>1)]:b[5]?[b[1]+(b[3]>>1),b[2]+b[4]]:null}
 function buildWorld(){ // неизменная часть карты: одинакова во всех партиях
  const r=rngOf(1994);W.surf=new Uint8Array(N*N);W.blk=new Uint8Array(N*N);W.trees=[];W.props=[];W.lanes=[];
  const s=W.surf,b=W.blk; // 0 трава 1 асфальт 2 грунт 3 вода 4 двор
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(isWater(x,y)){s[idx(x,y)]=3;b[idx(x,y)]=1}
  for(const[a,c,d,e,t]of ROADS)for(let y=c;y<=e;y++)for(let x=a;x<=d;x++){s[idx(x,y)]=t?2:1;b[idx(x,y)]=0}
  for(const[a,c,d,e,t]of ROADS)if(t===2){const L=[];for(let y=c;y<=e;y++)for(let x=a;x<=d;x++)L.push([x,y]);W.lanes.push([L,true])}
- const OLD=BLD.filter((_,i)=>i!==TEREM); // терем ставим последним, чтобы лес остался прежним и старые партии не сдвинулись
- for(const o of OLD)for(let y=o[2];y<o[2]+o[4];y++)for(let x=o[1];x<o[1]+o[3];x++){if((b[idx(x,y)]&&!(s[idx(x,y)]===3&&o[0]==='ship'))||(s[idx(x,y)]&&s[idx(x,y)]!==3))console.warn('overlap',o[0],x,y);b[idx(x,y)]=1}
+ const PB=CITY==='spb',OLD=PB?BLD:BLD.filter((_,i)=>i!==TEREM); // терем ставим последним, чтобы лес остался прежним и старые партии не сдвинулись
+ for(const o of OLD)for(let y=o[2];y<o[2]+o[4];y++)for(let x=o[1];x<o[1]+o[3];x++){if((b[idx(x,y)]&&!(s[idx(x,y)]===3&&(o[0]==='ship'||o[0]==='avrora')))||(s[idx(x,y)]&&s[idx(x,y)]!==3))console.warn('overlap',o[0],x,y);b[idx(x,y)]=1}
  for(const o of OLD){const e=entry(o);if(!e)continue; // подъезд к дороге
   const q=[e],pr={[idx(...e)]:-1};let f=null;while(q.length){const c=q.shift(),k=idx(...c);if(s[k]===1||s[k]===2||(s[k]===4&&c!==e)){f=c;break}for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){const x=c[0]+dx,y=c[1]+dy,i=idx(x,y);if(!inb(x,y)||b[i]||i in pr)continue;pr[i]=k;q.push([x,y])}}
   if(!f){console.warn('no lane',o[0]);continue}const L=[];let k=idx(...f);while(k!==-1){L.push([k%N,k/N|0]);if(!s[k])s[k]=4;k=pr[k]}W.lanes.push([L,isSouth(o[1],o[2])])}
  const near=(x,y,t)=>{for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(inb(x+i,y+j)&&t(idx(x+i,y+j)))return true;return false};
  const lockE=new Set(OLD.map(entry).filter(Boolean).map(e=>idx(...e)));
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=idx(x,y);if(b[i]||s[i])continue;const X=ux(x),Y=uy(y);let p=.07;const south=isSouth(x,y),bd=BLD.slice(0,ND).some(t=>x>=t[1]-2&&x<t[1]+t[3]+2&&y>=t[2]-2&&y<t[2]+t[4]+2);
-  if(x<1||y<1||x>N-2||y>N-2)p=.95;else if(bd)p=0;else if(south)p=near(x,y,k=>s[k]===2)?.22:.66;else if(X>39&&X<48&&Y>16&&Y<30&&!iB(x,y))p=.42;else if(X>30&&X<39&&Y>24)p=.45;else if(Y>29&&Y<34)p=.3;
+  if(x<1||y<1||x>N-2||y>N-2)p=.95;else if(bd)p=0;else if(south)p=near(x,y,k=>s[k]===2)?.22:.66;else if(PB)p=spbCen(X,Y)?.05:.13;else if(X>39&&X<48&&Y>16&&Y<30&&!iB(x,y))p=.42;else if(X>30&&X<39&&Y>24)p=.45;else if(Y>29&&Y<34)p=.3;
   if(near(x,y,k=>s[k]===4))p*=.35;if(near(x,y,k=>lockE.has(k)))p*=.3;
   const n=Math.sin(x*.7+y*.3)+Math.cos(y*.8-x*.2);if(!bd&&(south||p>.4))p+=n*.13;
   if(r()<p){const c=south||x<1||y<1||x>N-2?(n>.3?['spruce','spruce','pine']:n>-.5?['pine','birch','spruce']:['birch','birch','maple']):['birch','maple','maple','spruce'];b[i]=1;W.trees.push({k:c[r()*c.length|0],v:r()*4|0,x,y,w:1,d:1})}}
- {const T=BLD[TEREM],e=entry(T),near2=(x,y)=>x>=T[1]-2&&x<=T[1]+T[3]+1&&y>=T[2]&&y<=e[1]+1;W.trees=W.trees.filter(t=>{if(!near2(t.x,t.y))return true;b[idx(t.x,t.y)]=0;return false});for(let y=T[2];y<T[2]+T[4];y++)for(let x=T[1];x<T[1]+T[3];x++)b[idx(x,y)]=1;const L=[];for(let y=fy(50);y>=e[1];y--){L.push([e[0],y]);if(!s[idx(e[0],y)])s[idx(e[0],y)]=4}W.lanes.push([L,true]);lockE.add(idx(...e));for(let i=-1;i<2;i++)lockE.add(idx(e[0]+i,e[1]))}
+ if(!PB){const T=BLD[TEREM],e=entry(T),near2=(x,y)=>x>=T[1]-2&&x<=T[1]+T[3]+1&&y>=T[2]&&y<=e[1]+1;W.trees=W.trees.filter(t=>{if(!near2(t.x,t.y))return true;b[idx(t.x,t.y)]=0;return false});for(let y=T[2];y<T[2]+T[4];y++)for(let x=T[1];x<T[1]+T[3];x++)b[idx(x,y)]=1;const L=[];for(let y=fy(50);y>=e[1];y--){L.push([e[0],y]);if(!s[idx(e[0],y)])s[idx(e[0],y)]=4}W.lanes.push([L,true]);lockE.add(idx(...e));for(let i=-1;i<2;i++)lockE.add(idx(e[0]+i,e[1]))}
  const hr=BLD.filter(o=>o[0]==='hr');const put=(k,x,y,v=0,block=1)=>{const i=idx(x,y);if(!inb(x,y)||b[i]||s[i]||lockE.has(i))return;b[i]=block;W.props.push({k,x,y,w:1,d:1,v})};
  for(const o of hr){const y=o[2]+o[4];put(['carpet','swing','sand'][r()*3|0],o[1]+(r()*o[3]|0),y);put('bench',o[1]+(r()*o[3]|0),y);if(r()<.6)put('bins',o[1]+o[3],o[2]+1)}
- for(const[x,y]of[[10,9],[17,17],[29,9],[31,17],[38,9],[8,23],[19,25],[29,23],[47,9],[49,17],[56,9],[58,17],[47,25],[17,51],[8,61],[10,51],[58,25]])put('lamp',fx(x),fy(y));
+ if(!PB)for(const[x,y]of[[10,9],[17,17],[29,9],[31,17],[38,9],[8,23],[19,25],[29,23],[47,9],[49,17],[56,9],[58,17],[47,25],[17,51],[8,61],[10,51],[58,25]])put('lamp',fx(x),fy(y));
  for(const[a,c,d,e,t]of ROADS)if(!t){const h=d>a;for(let q=(h?a:c)+3;q<(h?d:e);q+=6)put('lamp',h?q:a-1,h?c-1:q,0,0)}
- for(const[x,y]of[[12,17],[24,9],[33,17],[40,25],[53,9],[60,17],[12,51]])put('stop',fx(x),fy(y));
- for(const[k,x,y,v]of[['garden',17,42],['garden',15,42],['garden',21,40],['garden',21,41],['garden',28,41],['garden',31,41],['garden',10,42],['garden',24,36],['garden',25,37],['garden',7,41],['well',17,40],['well',28,37],['hay',14,42],['hay',31,43],['hay',12,37],['hay',38,37],['shed',18,42],['shed',11,40],['shed',28,44],['garden',22,52],['garden',22,53],['garden',26,52],['garden',26,53],['garden',30,53],['garden',32,57],['garden',28,57],['garden',22,60],['garden',56,35],['garden',61,36],['garden',61,35],['garden',52,47],['well',22,55],['well',28,55],['well',61,37],['hay',19,55],['hay',32,59],['hay',28,64],['hay',56,41],['hay',49,48],['shed',31,60],['shed',64,37],['shed',22,58],['garden',73,35],['garden',73,36],['garden',84,36],['garden',89,36],['garden',87,41],['garden',87,42],['well',81,36],['hay',90,36],['garden',74,53],['garden',77,53],['hay',74,57],['shed',74,55],['garden',35,65],['garden',38,65],['hay',35,69],['well',35,67],['garden',54,66],['garden',49,76],['garden',49,82],['garden',53,84],['garden',62,77],['garden',65,77],['hay',57,79],['hay',62,79],['well',61,79],['shed',65,79],['shed',49,77],['hay',68,82],['garden',74,77],['garden',87,77],['garden',74,89],['garden',78,89],['hay',79,88],['shed',75,90]])put(k,fx(x),fy(y),x%3);for(const[k,x,y,v]of XP)if(k!=='car')put(k,x,y,v);
- for(const[x,y,a,c]of[[17,14,4,'#c9b98c'],[8,11,8,'#6f8f9a'],[24,6,0,'#7a3b30'],[37,20,12,'#9fae86'],[17,20,4,'#d8d2c0'],[46,15,0,'#5b6f8f'],[8,27,4,'#b5703a'],[37,3,4,'#8a8f94'],[24,13,0,'#4f6b52'],[47,12,4,'#c9b98c'],[55,11,8,'#7a3b30'],[58,20,4,'#9fae86'],[49,27,4,'#6f8f9a'],[8,60,4,'#5b6f8f'],[15,53,0,'#b5703a'],[56,4,4,'#d8d2c0'],[71,6,0,'#6f8f9a'],[74,4,4,'#b5703a'],[83,2,0,'#9fae86'],[79,14,0,'#7a3b30'],[91,12,4,'#d8d2c0'],[70,14,0,'#5b6f8f'],[74,21,4,'#c9b98c'],[84,20,4,'#4f6b52'],[8,69,4,'#7a3b30'],[16,69,4,'#9fae86'],[8,78,4,'#5b6f8f'],[17,78,4,'#d8d2c0'],[25,68,4,'#b5703a'],[8,90,4,'#c9b98c'],[16,90,4,'#6f8f9a'],[24,75,0,'#4f6b52'],[89,67,4,'#7a3b30'],[89,70,4,'#6f8f9a'],[79,72,0,'#c9b98c']].map(q=>[fx(q[0]),fy(q[1]),q[2],q[3]]).concat(XP.filter(q=>q[0]==='car').map(q=>q.slice(1)))){const i=idx(x,y);if(!b[i]&&!lockE.has(i)&&s[i]!==1){b[i]=1;W.props.push({k:'car',x,y,w:1,d:1,a,c})}}
+ if(!PB)for(const[x,y]of[[12,17],[24,9],[33,17],[40,25],[53,9],[60,17],[12,51]])put('stop',fx(x),fy(y));
+ if(!PB)for(const[k,x,y,v]of[['garden',17,42],['garden',15,42],['garden',21,40],['garden',21,41],['garden',28,41],['garden',31,41],['garden',10,42],['garden',24,36],['garden',25,37],['garden',7,41],['well',17,40],['well',28,37],['hay',14,42],['hay',31,43],['hay',12,37],['hay',38,37],['shed',18,42],['shed',11,40],['shed',28,44],['garden',22,52],['garden',22,53],['garden',26,52],['garden',26,53],['garden',30,53],['garden',32,57],['garden',28,57],['garden',22,60],['garden',56,35],['garden',61,36],['garden',61,35],['garden',52,47],['well',22,55],['well',28,55],['well',61,37],['hay',19,55],['hay',32,59],['hay',28,64],['hay',56,41],['hay',49,48],['shed',31,60],['shed',64,37],['shed',22,58],['garden',73,35],['garden',73,36],['garden',84,36],['garden',89,36],['garden',87,41],['garden',87,42],['well',81,36],['hay',90,36],['garden',74,53],['garden',77,53],['hay',74,57],['shed',74,55],['garden',35,65],['garden',38,65],['hay',35,69],['well',35,67],['garden',54,66],['garden',49,76],['garden',49,82],['garden',53,84],['garden',62,77],['garden',65,77],['hay',57,79],['hay',62,79],['well',61,79],['shed',65,79],['shed',49,77],['hay',68,82],['garden',74,77],['garden',87,77],['garden',74,89],['garden',78,89],['hay',79,88],['shed',75,90]])put(k,fx(x),fy(y),x%3);for(const[k,x,y,v]of XP)if(k!=='car')put(k,x,y,v);
+ for(const[x,y,a,c]of(PB?[]:[[17,14,4,'#c9b98c'],[8,11,8,'#6f8f9a'],[24,6,0,'#7a3b30'],[37,20,12,'#9fae86'],[17,20,4,'#d8d2c0'],[46,15,0,'#5b6f8f'],[8,27,4,'#b5703a'],[37,3,4,'#8a8f94'],[24,13,0,'#4f6b52'],[47,12,4,'#c9b98c'],[55,11,8,'#7a3b30'],[58,20,4,'#9fae86'],[49,27,4,'#6f8f9a'],[8,60,4,'#5b6f8f'],[15,53,0,'#b5703a'],[56,4,4,'#d8d2c0'],[71,6,0,'#6f8f9a'],[74,4,4,'#b5703a'],[83,2,0,'#9fae86'],[79,14,0,'#7a3b30'],[91,12,4,'#d8d2c0'],[70,14,0,'#5b6f8f'],[74,21,4,'#c9b98c'],[84,20,4,'#4f6b52'],[8,69,4,'#7a3b30'],[16,69,4,'#9fae86'],[8,78,4,'#5b6f8f'],[17,78,4,'#d8d2c0'],[25,68,4,'#b5703a'],[8,90,4,'#c9b98c'],[16,90,4,'#6f8f9a'],[24,75,0,'#4f6b52'],[89,67,4,'#7a3b30'],[89,70,4,'#6f8f9a'],[79,72,0,'#c9b98c']]).map(q=>[fx(q[0]),fy(q[1]),q[2],q[3]]).concat(XP.filter(q=>q[0]==='car').map(q=>q.slice(1)))){const i=idx(x,y);if(!b[i]&&!lockE.has(i)&&s[i]!==1){b[i]=1;W.props.push({k:'car',x,y,w:1,d:1,a,c})}}
 }
 const mkObj=i=>{const b=BLD[i];return{id:i,k:b[0],x:b[1],y:b[2],w:b[3],d:b[4],e:entry(b),v:(b[6]&&b[6].v)||0,dd:b[6]&&b[6].dd,own:-1,g:null,t:{}}};
 function setIce(sea){ // зимой вода замерзает и по ней можно ехать, кроме полыньи у паромов и причала теплохода
- for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(W.surf[idx(x,y)]===3)W.blk[idx(x,y)]=sea==='win'&&!FERRY.some(f=>x===f.x&&y>=Math.floor(f.a)&&y<=Math.ceil(f.b))&&!BLD.some(b=>b[0]==='ship'&&x>=b[1]&&x<b[1]+b[3]&&y>=b[2]-1&&y<=b[2]+b[4])?0:1}
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(W.surf[idx(x,y)]===3)W.blk[idx(x,y)]=sea==='win'&&!FERRY.some(f=>x===f.x&&y>=Math.floor(f.a)&&y<=Math.ceil(f.b))&&!BLD.some(b=>(b[0]==='ship'||b[0]==='avrora')&&x>=b[1]&&x<b[1]+b[3]&&y>=b[2]-1&&y<=b[2]+b[4])?0:1}
 // ---------- дорожные работы: перекрывают дорогу на неделю, объезд есть всегда ----------
 let WKB=[]; // клетки, закрытые сейчас
 const workTiles=w=>[0,1,2,3].map(i=>[w.x+(w.v?0:i),w.y+(w.v?i:0)]);
@@ -128,7 +130,7 @@ function placeWorks(){S.works=[];applyWorks();const busy=new Set();for(const o o
  const all=[];for(let y=2;y<N-5;y++)for(let x=2;x<N-5;x++)if(road(x,y))for(const v of[0,1])all.push([Math.random(),x,y,v]);all.sort((a,b)=>a[0]-b[0]);
  for(const[,x0,y0,v]of all){if(S.works.length>=Math.round(WORKS.n*KM()))break;const w={x:x0,y:y0,v,m:Math.random()*4|0},T=workTiles(w);
   const dx=v?0:1,dy=v?1:0,a=[w.x-dx,w.y-dy],b=[w.x+4*dx,w.y+4*dy];if(!road(...a)||!road(...b)||W.blk[idx(...a)]||W.blk[idx(...b)])continue;
-  if(T.some(([x,y])=>!road(x,y)||W.blk[idx(x,y)]||busy.has(idx(x,y))||road(x+dy,y+dx)||road(x-dy,y-dx)||Math.abs(y+.5-riverY(x+.5))<3.2||isWater(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<5)))continue;
+  if(T.some(([x,y])=>!road(x,y)||W.blk[idx(x,y)]||busy.has(idx(x,y))||road(x+dy,y+dx)||road(x-dy,y-dx)||(CITY==='spb'?nearWat(x,y,2):Math.abs(y+.5-riverY(x+.5))<3.2)||isWater(x,y)||homes.some(h=>Math.hypot(h[0]-x,h[1]-y)<5)))continue;
   if(S.works.some(q=>Math.hypot(q.x-w.x,q.y-w.y)<11))continue;
   S.works.push(w);applyWorks();const F=flood(...homes[0]);if(steps(a,b,15)>15||need.some(o=>!F[idx(...o.e)])||S.heroes.some(h=>!F[idx(h.x,h.y)])){S.works.pop();applyWorks()}}
  FL=flood(...homes[0])}
@@ -137,9 +139,9 @@ function seasonDrop(){ // понедельничные находки
  if(S.sea==='win')put(8,off,()=>({k:'chest',n:1+(Math.random()*2|0)}));
  if(S.sea==='spr')put(14,off,()=>{const r=['brd','brk','met','usd'][Math.random()*4|0];return{k:'res',r,n:r==='usd'?1:2+(Math.random()*4|0)}});
  if(S.sea==='sum')put(16,off,()=>({k:'res',r:'bot',n:15+(Math.random()*20|0)}));
- if(S.sea==='aut')put(14,(x,y)=>uy(y)>33&&off(x,y),()=>({k:'res',r:'rub',n:300+(Math.random()*4|0)*100,mush:1}))}
+ if(S.sea==='aut')put(14,(x,y)=>(CITY==='spb'?isSouth(x,y):uy(y)>33)&&off(x,y),()=>({k:'res',r:'rub',n:300+(Math.random()*4|0)*100,mush:1}))}
 function migrate(s){ // старая партия на новой карте: перенести места, разведку и машины
- s.sea=s.sea||'aut';setIce(s.sea);const n=Math.round(Math.sqrt(s.expl[0].length)),old=n!==N;
+ s.city=CITY;s.sea=s.sea||'aut';setIce(s.sea);const n=Math.round(Math.sqrt(s.expl[0].length)),old=n!==N;
  for(let i=s.players.length;i<ND;i++){ // в старую партию приезжает новый район
   for(const o of s.objs)if(o.id>=i&&o.id<(n<60?100:1000))o.id++;const used=s.players.map(p=>p.col);s.players.push(mkPlayer(i,{human:false,col:(PAINT.slice().reverse().find(c=>!used.includes(c[0]))||PAINT[0])[0]}));const t=mkTown(i),w=Math.floor((s.day-1)/7);t.gar[0].n+=w*14;t.gar[1].n+=w*9;s.towns.push(t);s.heroes.push(mkHero(i,entry(BLD[i])));
   s.rel.forEach((q,j)=>q.push(RELBASE[j][i]));s.rel.push(RELBASE[i].slice(0,i+1));s.st.forEach((q,j)=>q.push(RELBASE[j][i]<=-35?'war':'peace'));s.st.push(RELBASE[i].slice(0,i+1).map(v=>v<=-35?'war':'peace'));s.expl.push('0'.repeat(n*n))}
@@ -151,7 +153,7 @@ function migrate(s){ // старая партия на новой карте: п
  for(const h of s.heroes){h.lost=h.lost||{};if(h.down||!D[idx(h.x,h.y)]){const t=s.towns.find(t=>t.owner===h.i)||s.towns[h.i],e=fix[t.i].e;h.x=e[0];h.y=e[1]}}
  s.objs.push(...rest.filter(o=>D[idx(o.x,o.y)]&&!fix.some(q=>q.e&&q.e[0]===o.x&&q.e[1]===o.y)));
  if(old){for(let i=0;i<70;i++){const p=freeTile((x,y)=>x>=n||y>=n);if(p){const k=['bot','bot','brd','brk','met','rub'][i%6];s.objs.push({id:newId(),k:'res',x:p[0],y:p[1],w:1,d:1,e:p,own:-1,g:null,t:{},r:k,n:k==='rub'?800:k==='bot'?30:5})}}for(const p of s.players)if(p.human)for(const t of s.towns)if(t.owner===p.i)explore(p.i,...fix[t.i].e,7)}
- if(!s.objs.some(o=>o.k==='amb'))addMobile();else if(old)addMobile();for(const h of s.heroes)if(!h.sp.includes('bodun')){h.sp.push('bodun');if(h.i===0)for(let i=0;i<6;i++){const p=freeTile((x,y)=>W.surf[idx(x,y)]!==1);if(p)s.objs.push({id:newId(),k:'page',x:p[0],y:p[1],w:1,d:1,e:p,own:-1,g:null,t:{}})}}spawnBnd();if(!s.works)placeWorks();return s}
+ if(!s.objs.some(o=>o.k==='amb'))addMobile();else if(old)addMobile();for(const h of s.heroes)if(!h.sp.includes('bodun')){h.sp.push('bodun');if(h.i===0)for(let i=0;i<6;i++){const p=freeTile((x,y)=>W.surf[idx(x,y)]!==1);if(p)s.objs.push({id:newId(),k:'page',x:p[0],y:p[1],w:1,d:1,e:p,own:-1,g:null,t:{}})}}spawnBnd();if(!s.works)placeWorks();applyBr();return s}
 const newId=()=>S.objs.reduce((m,o)=>Math.max(m,o.id),1000)+1;
 function freeTile(ok){for(let t=0;t<600;t++){const x=1+Math.random()*(N-2)|0,y=1+Math.random()*(N-2)|0,i=idx(x,y);if(W.blk[i]||W.surf[i]===3||!FL[i]||S.objs.some(o=>!o.gone&&o.e&&o.e[0]===x&&o.e[1]===y)||S.heroes.some(h=>h.x===x&&h.y===y)||(ok&&!ok(x,y)))continue;return[x,y]}return null}
 let FL=null; // клетки, куда можно доехать
@@ -168,7 +170,7 @@ const misO=()=>S.objs[S.mis==='mart'?RIGA:TEREM]; // место миссии
 const misArmy=()=>misOf().foes.map(([u,n])=>({u,n})),placeK=()=>S&&S.mis==='kollekt'?'agent':'terem';
 function newGame(cfg,sea,mis){setIce(sea||SEA); // cfg: [{human,name,col}] ×5
  const seed=(Date.now()^Math.random()*1e9)>>>0,r=rngOf(seed);
- S={v:1,sz:MSZ,mis:mis||'war',sea:sea||SEA,seed,day:1,cur:0,week:0,log:[],offers:[],objs:[],over:null,
+ S={v:1,city:CITY,sz:MSZ,mis:mis||'war',sea:sea||SEA,seed,day:1,cur:0,week:0,log:[],offers:[],objs:[],over:null,
   players:cfg.map((c,i)=>mkPlayer(i,c)),
   towns:DISTRICTS.map((_,i)=>mkTown(i)),
   heroes:[],rel:[],st:[],expl:DISTRICTS.map(()=>'0'.repeat(N*N))};
@@ -176,10 +178,10 @@ function newGame(cfg,sea,mis){setIce(sea||SEA); // cfg: [{human,name,col}] ×5
  S.rel=base.map(a=>a.slice());S.st=base.map(a=>a.map(v=>v<=-35?'war':'peace'));
  applyWorks();BLD.forEach((b,i)=>S.objs.push(mkObj(i)));if(misOf())misO().foe=misArmy();
  const G=(k,x,y,u,n)=>{const o=S.objs.find(o=>o.k===k&&o.x===fx(x)&&o.y===fy(y));o.g={u,n}};
- for(const o of S.objs.slice(BASE.BLD.length)){const q=({scrap:[['gopn',20],['kach',10],['shpa',22]],exch:[['kach',15],['rek',12]],factory:[['rek',18]],brick:[['shpa',26],['dog',25]],saw:[['dog',23],['shpa',23]]})[o.k];if(q&&r()<.75){const z=q[r()*q.length|0];o.g={u:z[0],n:z[1]+(r()*4|0)}}}
- G('scrap',11,4,'shpa',22);G('scrap',42,41,'kach',9);G('exch',36,21,'rek',12);G('factory',15,2,'rek',16);G('brick',33,26,'shpa',24);G('brick',33,35,'dog',26);G('saw',42,13,'dog',24);G('saw',5,35,'dog',22);G('kiosk',37,13,'shpa',18);G('factory',59,45,'rek',18);G('brick',50,35,'shpa',26);G('scrap',60,13,'gopn',20);G('saw',12,63,'dog',20);G('saw',53,58,'shpa',24);G('exch',48,44,'kach',16);G('factory',78,2,'rek',17);G('factory',20,88,'rek',18);G('factory',91,77,'rek',20);G('exch',82,21,'rek',12);G('exch',28,83,'kach',15);G('scrap',78,18,'shpa',22);G('scrap',78,52,'kach',10);G('scrap',24,88,'gopn',20);G('scrap',35,88,'dog',26);G('brick',85,45,'shpa',26);G('brick',48,69,'dog',24);G('brick',66,89,'gopn',22);G('saw',90,25,'dog',22);G('saw',78,57,'shpa',22);G('saw',85,81,'dog',24);
+ for(const o of S.objs.slice(CITY==='spb'?ND:BASE.BLD.length)){const q=({scrap:[['gopn',20],['kach',10],['shpa',22]],exch:[['kach',15],['rek',12]],factory:[['rek',18]],brick:[['shpa',26],['dog',25]],saw:[['dog',23],['shpa',23]]})[o.k];if(q&&r()<.75){const z=q[r()*q.length|0];o.g={u:z[0],n:z[1]+(r()*4|0)}}}
+ if(CITY!=='spb'){G('scrap',11,4,'shpa',22);G('scrap',42,41,'kach',9);G('exch',36,21,'rek',12);G('factory',15,2,'rek',16);G('brick',33,26,'shpa',24);G('brick',33,35,'dog',26);G('saw',42,13,'dog',24);G('saw',5,35,'dog',22);G('kiosk',37,13,'shpa',18);G('factory',59,45,'rek',18);G('brick',50,35,'shpa',26);G('scrap',60,13,'gopn',20);G('saw',12,63,'dog',20);G('saw',53,58,'shpa',24);G('exch',48,44,'kach',16);G('factory',78,2,'rek',17);G('factory',20,88,'rek',18);G('factory',91,77,'rek',20);G('exch',82,21,'rek',12);G('exch',28,83,'kach',15);G('scrap',78,18,'shpa',22);G('scrap',78,52,'kach',10);G('scrap',24,88,'gopn',20);G('scrap',35,88,'dog',26);G('brick',85,45,'shpa',26);G('brick',48,69,'dog',24);G('brick',66,89,'gopn',22);G('saw',90,25,'dog',22);G('saw',78,57,'shpa',22);G('saw',85,81,'dog',24)}
  let id=1000;const add=(k,x,y,e)=>{const o={id:id++,k,x,y,w:1,d:1,e:[x,y],own:-1,g:null,t:{},...e};S.objs.push(o);return o};
- for(const[x,y,u,n]of[[18,32,'kach',12],[39,32,'kach',12],[9,32,'gopn',20],[57,31,'kach',13],[76,31,'kach',13]])add('guard',fx(x),fy(y),{g:{u,n}});for(const x of BRIDGES.slice(BASE.BRIDGES.length))add('guard',x,31+MRY,{g:{u:'kach',n:13}});add('chest',fx(11),fy(46),{n:3});add('chest',fx(46),fy(19),{n:2});
+ if(CITY==='spb'){for(const b of SBR)if(b.n){const m=b.a-1;add('guard',b.v?b.c:m,b.v?m:b.c,{g:{u:'kach',n:12+(r()*3|0)}})}}else{for(const[x,y,u,n]of[[18,32,'kach',12],[39,32,'kach',12],[9,32,'gopn',20],[57,31,'kach',13],[76,31,'kach',13]])add('guard',fx(x),fy(y),{g:{u,n}});for(const x of BRIDGES.slice(BASE.BRIDGES.length))add('guard',x,31+MRY,{g:{u:'kach',n:13}});add('chest',fx(11),fy(46),{n:3});add('chest',fx(46),fy(19),{n:2})}
  for(let i=0;i<ND;i++)S.heroes.push(mkHero(i,S.objs[i].e));
  // подбираемое: только там, куда можно доехать
  const free=[];const D=flood(S.heroes[0].x,S.heroes[0].y);const taken=new Set(S.objs.filter(o=>o.e).map(o=>idx(...o.e)));
@@ -192,7 +194,7 @@ function newGame(cfg,sea,mis){setIce(sea||SEA); // cfg: [{human,name,col}] ×5
  const A=Object.keys(ARTS).sort(()=>r()-.5);for(let i=0;i<Math.min(A.length,Math.round(10*Math.sqrt(KQ)));i++){const p=pick(8,190);if(p){const s=['pidz','kast','magn'].includes(A[i]);add('art',p[0],p[1],{a:A[i],g:{u:s?'rek':'shpa',n:s?7+(r()*5|0):20+(r()*14|0)}})}}
  for(let i=0;i<14*KQ;i++){const p=pick(6,190);if(p)add('page',p[0],p[1],i<6?{}:{g:{u:['shpa','dog','gopn'][i%3],n:12+(r()*10|0)}})}
  S.shop=Object.keys(ARTS).sort(()=>r()-.5).slice(0,3);
- addMobile();placeWorks();
+ addMobile();placeWorks();raiseBr();
  S.heroes.forEach(h=>{h.lost={};h.fuel=maxFuel(h);if(S.players[h.i].human){explore(h.i,h.x,h.y,eye(h)+1);if(misOf())explore(h.i,...misO().e,5)}});
 }
 function flood(x,y){const D=new Uint8Array(N*N),q=[[x,y]];D[idx(x,y)]=1;while(q.length){const[a,b]=q.pop();for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=a+i,Y=b+j,k=idx(X,Y);if(inb(X,Y)&&!D[k]&&!W.blk[k]&&!(i&&j&&W.blk[idx(X,b)]&&W.blk[idx(a,Y)])){D[k]=1;q.push([X,Y])}}}return D}
@@ -201,7 +203,7 @@ const arts=(h,k)=>h.arts.reduce((s,a)=>s+(ARTS[a][k]||0),0);
 const hAt=h=>h?h.at+2*(h.sk.att||0)+arts(h,'at')+(h.kat||0):0, hDf=h=>h?h.df+2*(h.sk.def||0)+arts(h,'df')+(h.zel||0)+(h.kdf||0):0;
 const vhs=(h,k)=>h&&h.vhs&&h.vhs.w===wk()&&h.vhs.k===k?1:0;
 const hMo=h=>h?(S.sea==='spr'?1:0)+vhs(h,'bayn')+(h.mo||0)+(h.sk.lead||0)+arts(h,'mo'):0, maxMana=h=>30+10*(h.sk.link||0)+arts(h,'ma');
-const maxFuel=h=>30+3*(h.sk.drive||0)+h.bonus+arts(h,'fu')+4*vhs(h,'ring'), eye=h=>6+2*(h.sk.eye||0)+arts(h,'ey');
+const maxFuel=h=>30+3*(h.sk.drive||0)+h.bonus+arts(h,'fu')+4*vhs(h,'ring'), eye=h=>6+(CITY==='spb'&&S.sea==='sum'?2:0)+2*(h.sk.eye||0)+arts(h,'ey');
 const armyV=(a,h)=>a.reduce((s,q)=>s+(q?q.n*uval(UNITS[q.u]):0),0)*(1+(hAt(h)+hDf(h))*.03);
 const townObj=t=>S.objs[t.i];
 const townsOf=p=>S.towns.filter(t=>t.owner===p);
@@ -333,7 +335,7 @@ async function visitMis(h,o){const p=h.i,P=S.players[p],H=P.human,M=misOf()&&o==
  if(!M&&S.sea!=='win')return H?UI.say('Терем Деда Мороза','Терем пустой, на двери записка: «Дед Мороз отдыхает. Приходите зимой».',o):0;
  if(!M){if(o.t[p])return H?UI.ask('Дед Мороз','«Подарок у тебя уже был. Приезжай на следующий Новый год!»',['Спасибо, дедушка'],morozURL()):0;o.t[p]=1;P.res.rub+=1000;h.mo=Math.max(h.mo||0,1);if(H){Snd('win');await UI.ask('Дед Мороз','«Стишок знаешь? Ну ладно, вижу, хороший человек». В мешке 1000 рублей и мандарины: настроение +1 до следующего боя.',['Спасибо, дедушка'],morozURL())}return}
  const bn=M.buy?misBuy(P):null;if(H){const a=await UI.ask(M.place,`${M.ask}<div class="two"><p><b>${M.foe}</b><br>${misList(o.foe)}</p><p><b>Ваша бригада</b><br>${h.army.filter(Boolean).map(s=>`${UNITS[s.u].n}: ${s.n}`).join('<br>')}</p></div>${misTalk(misR(h))}${bn?`<br>${bn.t}`:''}`,bn&&bn.ok?[M.btn,`Купить оптом: ${bn.c} руб.`,'Отъехать']:[M.btn,'Отъехать'],unitURL(M.boss));
-  if(bn&&bn.ok&&a===1){P.res.rub-=bn.c;P.fl={w:wk(),n:bn.n+1,d:S.day};M.foes.forEach(([u,n],i)=>{const s=o.foe[i];if(!s||UNITS[u].boss)return;s.n-=Math.ceil(n*.1);if(s.n<=0)o.foe[i]=null});Snd('coin');log(`${DISTRICTS[p].hero.n} скупает букеты на Рижском рынке.`,p);return visitMis(h,o)}
+  if(bn&&bn.ok&&a===1){P.res.rub-=bn.c;P.fl={w:wk(),n:bn.n+1,d:S.day};M.foes.forEach(([u,n],i)=>{const s=o.foe[i];if(!s||UNITS[u].boss)return;s.n-=Math.ceil(n*.1);if(s.n<=0)o.foe[i]=null});Snd('coin');log(`${DISTRICTS[p].hero.n} скупает букеты ${cyt('на Рижском рынке')}.`,p);return visitMis(h,o)}
   if(a!==0)return}
  const r=await fight({p,h,army:h.army},{p:-1,h:null,army:o.foe,name:M.foe},{});
  if(r!=='att'){log(`${DISTRICTS[p].hero.n} ${M.flog}`,p);if(H)await UI.say(M.fail[0],M.fail[1],pic);return}
@@ -342,10 +344,10 @@ async function visitMis(h,o){const p=h.i,P=S.players[p],H=P.human,M=misOf()&&o==
 function misBuy(P){const f=P.fl&&P.fl.w===wk()?P.fl:{n:0,d:0},c=3000+1000*f.n,left=misO().foe.some(s=>s&&!UNITS[s.u].boss);if(!left)return{t:'Осталась одна Королева роз. Её деньгами не взять.'};if(f.d===S.day)return{t:'Сегодня букеты уже выкупили. Следующая партия завтра.'};return{c,n:f.n,ok:P.res.rub>=c,t:P.res.rub>=c?'Можно выкупить партию букетов: каждый десятый продавец распродастся и уйдёт домой.':`Партия букетов стоит ${c} рублей, столько пока нет.`}}
 function rigaGift(h,b){const p=h.i,[,,ef,n]=b;if(ef==='mo')h.mo=(h.mo||0)+n;if(ef==='df')h.zel=(h.zel||0)+n;if(ef==='fu')h.fuel+=n;if(ef==='rub')S.players[p].res.rub+=n;if(ef==='ma')h.mana=maxMana(h);if(ef==='rel')for(const q of S.players)if(q.alive&&q.i!==p)chRel(p,q.i,n)}
 async function visitRiga(h,o){const p=h.i,P=S.players[p],B=RIGAB[S.sea||'aut'],k=1.35+.1*(h.sk.trade||0);if(!P.human){if(o.t[p]!==wk()){o.t[p]=wk();rigaGift(h,B.o[Math.random()*3|0])}return}
- for(;;){if(o.t[p]===wk()){if(await UI.ask('Рижский рынок',`${B.ad} Подарок на этой неделе вы уже взяли, новый будет в понедельник. Но поменяться всегда можно.`,['Обмен','Уехать'],objURL(o))===0)await UI.trade(p,k,'Рижский рынок');return}
-  const a=await UI.ask('Рижский рынок',`${B.ad} Постоянным покупателям раз в неделю подарок, выберите один.<br>${B.o.map(q=>`<b>${q[0]}:</b> ${q[1]}.`).join('<br>')}`,[...B.o.map(q=>q[0]),'Обмен'],objURL(o));if(a===3){await UI.trade(p,k,'Рижский рынок');return}
+ for(;;){if(o.t[p]===wk()){if(await UI.ask(KINDS.riga.n,`${B.ad} Подарок на этой неделе вы уже взяли, новый будет в понедельник. Но поменяться всегда можно.`,['Обмен','Уехать'],objURL(o))===0)await UI.trade(p,k,KINDS.riga.n);return}
+  const a=await UI.ask(KINDS.riga.n,`${B.ad} Постоянным покупателям раз в неделю подарок, выберите один.<br>${B.o.map(q=>`<b>${q[0]}:</b> ${q[1]}.`).join('<br>')}`,[...B.o.map(q=>q[0]),'Обмен'],objURL(o));if(a===3){await UI.trade(p,k,KINDS.riga.n);return}
   o.t[p]=wk();rigaGift(h,B.o[a]);Snd('coin');UI.fly(B.o[a][1],h);return}}
-async function visit(h,o){if(o.k==='terem'||(o.k==='riga'&&S.mis==='mart'))return visitMis(h,o);if(o.k==='riga')return visitRiga(h,o);const p=h.i,P=S.players[p],H=P.human,k=o.k,Kn=KINDS[k].n;const once=(key='w')=>{const q=key==='w'?wk():1;if(o.t[p]===q)return false;o.t[p]=q;return true};
+async function visit(h,o){if(SPBK.includes(o.k))return visitSpb(h,o);if(o.k==='terem'||(o.k==='riga'&&S.mis==='mart'))return visitMis(h,o);if(o.k==='riga')return visitRiga(h,o);const p=h.i,P=S.players[p],H=P.human,k=o.k,Kn=KINDS[k].n;const once=(key='w')=>{const q=key==='w'?wk():1;if(o.t[p]===q)return false;o.t[p]=q;return true};
  const say=(t,b=Kn)=>H?UI.say(b,t,o):0;const give=(r,n)=>{P.res[r]+=n;if(H)UI.fly(`+${n} ${RN[r].toLowerCase()}`,h);Snd('coin')};
  if(o.g&&k!=='town'){const r=await meet(h,o,...o.e);return r}
  if(k==='res'){o.gone=1;give(o.r,o.n);return}
@@ -363,7 +365,7 @@ async function visit(h,o){if(o.k==='terem'||(o.k==='riga'&&S.mis==='mart'))retur
  // остальное: магазины и заведения
  if(k==='factory'){if(!once('1'))return say('Цех пуст, только ветер гуляет.');give('rub',3000);give('met',8);give('usd',4);await gainXp(h,400);return say('В цеху нашли 3000 рублей, 8 металла и 4 валюты.')}
  if(k==='stekl'){const n=P.res.bot,pr=22+4*(h.sk.trade||0);if(!n)return say('«Тары нет? Тогда не занимай очередь».');if(!H||await UI.ask(Kn,`Сдать ${n} ${plur(n,'бутылку','бутылки','бутылок')} по ${pr} рублей? Выйдет ${n*pr}.`,['Сдать всё','Оставить'])===0){P.res.bot=0;give('rub',n*pr)}return}
- if(k==='bulka'){if(h.mo>=2)return say('Бригада уже сыта.');h.mo=(h.mo||0)+1;return say('Батон ещё тёплый, горбушку съели по дороге. +1 к настроению до следующего боя.')}
+ if(k==='bulka'){if(h.mo>=2)return say('Бригада уже сыта.');h.mo=(h.mo||0)+1;return say(CITY==='spb'?'Шесть пышек в сахарной пудре и кофе с молоком из бака. +1 к настроению до следующего боя.':'Батон ещё тёплый, горбушку съели по дороге. +1 к настроению до следующего боя.')}
  if(k==='kino'){if(!H){if(once())await gainXp(h,200);return}return UI.kino(h,o)}
  if(k==='pivo'){if(!H){if(once()&&P.res.rub>1500){P.res.rub-=300;h.mo=(h.mo||0)+1}return}return UI.pivo(h,o)}
  if(k==='gastro'){if(!once())return say('Полки пустые. Завоз в понедельник.');const r=['brd','brk','met'][Math.random()*3|0];give('bot',12);give(r,3);return say(`Выбросили дефицит! 12 бутылок и 3 ${RN[r].toLowerCase()} в придачу.`)}
@@ -380,7 +382,7 @@ async function visit(h,o){if(o.k==='terem'||(o.k==='riga'&&S.mis==='mart'))retur
  if(k==='ferry'){if(!H)return;const F=FERRY[o.dd],nor=h.y===F.n;if(P.res.rub<100)return say('Паромщик ждёт 100 рублей.');if(h.fuel<3)return say('Нужно 3 литра хода. Приезжайте завтра с утра.');if(await UI.ask(Kn,'На тот берег за 100 рублей и 3 литра хода?',['Плывём','Остаться'],objURL(o))!==0)return;const ty=nor?F.s:F.n,q=S.heroes.find(z=>z!==h&&!z.down&&z.x===F.x&&z.y===ty)||S.objs.find(z=>!z.gone&&z.g&&z.e[0]===F.x&&z.e[1]===ty);if(q)return say('На том берегу занято. Паром подождёт.');P.res.rub-=100;h.fuel-=3;await View.ferry(h,o.dd,nor);h.x=F.x;h.y=ty;h.dir=nor?4:12;explore(p,h.x,h.y,eye(h));return}
  if(k==='kvas'){if(!once())return say('Бочка пустая. Новую привезут в понедельник.');if(S.sea==='win'){h.mana=Math.min(maxMana(h),h.mana+10);h.zel=(h.zel||0)+1;return say('Квас замёрз, зато продавщица налила горячего чаю. +10 связей и +1 к защите до следующего боя.')}if(S.sea==='sum'){h.mo=(h.mo||0)+2;return say('В такую жару нет ничего лучше. +2 к настроению до следующего боя!')}h.mo=(h.mo||0)+1;return say('Холодный, из большой кружки. +1 к настроению до следующего боя.')}
  if(k==='milk'){if(!once())return say('Молоко разобрали ещё в семь утра.');h.fuel+=3;return say('Налили в трёхлитровую банку. +3 литра хода сегодня.')}
- if(k==='fish'){if(!once())return say('Рыбаки на льду. То есть на берегу.');if(S.sea==='sum'){give('bot',25);give('rub',700);return say('Лето, клюёт на голый крючок! 25 бутылок и карасей на 700 рублей.')}if(S.sea==='win'){give('rub',600);return say('Подлёдный лов: окуней продали за 600 рублей. Бутылок зимой не находят.')}give('bot',15);give('rub',400);return say('Рыбаки отдали 15 бутылок и ведро карасей, карасей продали за 400.')}
+ if(k==='fish'){if(!once())return say('Рыбаки на льду. То есть на берегу.');if(CITY==='spb'&&S.sea==='spr'){give('bot',15);give('rub',900);return say('Корюшка пошла! Весь ящик пахнет огурцом. 15 бутылок и рыбы на 900 рублей.')}if(S.sea==='sum'){give('bot',25);give('rub',700);return say('Лето, клюёт на голый крючок! 25 бутылок и карасей на 700 рублей.')}if(S.sea==='win'){give('rub',600);return say('Подлёдный лов: окуней продали за 600 рублей. Бутылок зимой не находят.')}give('bot',15);give('rub',400);return say('Рыбаки отдали 15 бутылок и ведро карасей, карасей продали за 400.')}
  if(k==='dacha'){if(!once())return say('Урожай собран. Приезжайте через неделю.');if(S.sea==='aut'||S.sea==='sum'){give('rub',600);h.mo=(h.mo||0)+1;return say(S.sea==='aut'?'Картошку копали всей бригадой: +600 рублей и +1 к настроению.':'Клубника, огурцы и шашлык: +600 рублей и +1 к настроению.')}give('rub',300);h.mo=(h.mo||0)+1;return say('Мешок картошки и банка огурцов: +300 рублей и +1 к настроению.')}
  if(k==='hut'){if(!H)return;explore(p,o.x,o.y,13);return say('Лесник показал все тропы.')}
  if(k==='video'){if(H)return UI.video(h);return}
@@ -432,7 +434,7 @@ function newDay(){S.day++;const mon=(S.day-1)%7===0;
   for(let i=0;i<ND;i++)for(let j=0;j<ND;j++)if(i!==j&&S.st[i][j]==='ally'&&!S.players[i].human&&S.players[i].alive&&S.players[j].human){const t=townsOf(j)[0];if(t&&addArmy(t.gar,ROSTER[i][1],4))log(`Союзники прислали подмогу: 4 ${UNITS[ROSTER[i][1]].n.toLowerCase()} ждут в гарнизоне.`,i)}
   log(weeksL()[S.week])}
  if(misOf()){const M=misOf(),V=misV();if(M.daily||mon)misO().foe=misArmy();if(M.ev&&M.ev[S.day]){log(M.ev[S.day]);for(const q of S.players)if(q.human&&q.alive)(q.msg=q.msg||[]).push(M.ev[S.day])}S.rum=S.rum||{};for(const p of S.players){if(p.human||!p.alive||S.rum[p.i]||armyV(S.heroes[p.i].army,S.heroes[p.i])<V)continue;S.rum[p.i]=1;const m=`Район «${DISTRICTS[p.i].n}» собрал сильную бригаду и ${M.eye}. Поторопитесь.`;log(m);for(const q of S.players)if(q.human&&q.alive)(q.msg=q.msg||[]).push(m)}}
- gopMove();dailyDrift();checkEnd()}
+ gopMove();raiseBr();dailyDrift();checkEnd()}
 const lightUp=t=>{if(t.b.mayak&&S.players[t.owner].human){const o=townObj(t);explore(t.owner,o.x+2,o.y+1,t.b.mayak>1?34:20)}};
 // мастера: hireOf кого нанимают, upArmy повышает местных в отряде, upgrade улучшает постройку
 const hireOf=(t,i)=>ROSTER[t.i][i]+(t.b['dw'+(i+1)]>1?'2':'');
@@ -455,7 +457,7 @@ async function botTurn(p){const P=S.players[p],h=S.heroes[p];await gopAttack(p);
   const gv=g=>g?g.n*uval(UNITS[g.u]):0,safe=g=>gv(g)*1.7<me;
   if(misOf()&&S.day>=60&&misR(h)>1.4)cons(...misO().e,400,'terem');
   for(const o of S.objs){if(o.gone||!o.e||!safe(o.g)||o.k==='terem'||(o.k==='riga'&&S.mis==='mart'))continue;const k=o.k,id='o'+o.id;if(h.x===o.e[0]&&h.y===o.e[1]&&!['res','chest','art','page'].includes(k))continue;if(k==='res')cons(...o.e,12,id);else if(k==='chest'||k==='art'||k==='page')cons(...o.e,18,id);else if(k==='gad'){if(P.res.rub>2500&&o.t[p]!==wk())cons(...o.e,8,id)}else if(k==='bnd')cons(...o.e,8,id);else if(k==='guard'||k==='gop')cons(...o.e,k==='gop'?6:5,id);else if(k==='amb'){if(lostN(h)>4)cons(...o.e,9,id)}else if(k==='hosp'){if(lostN(h)>8&&o.t[p]!==wk())cons(...o.e,16,id)}else if(KINDS[k].mine){if(o.own!==p&&(o.own<0||S.st[p][o.own]==='war'))cons(...o.e,Object.keys(KINDS[k].mine).some(r=>lack.has(r))?32:24,id)}
-   else if(['kino','gastro','fish','dacha','kvas','pivo','riga'].includes(k)&&o.t[p]!==wk())cons(...o.e,7,id);else if(['lib','school','factory'].includes(k)&&o.t[p]!==1)cons(...o.e,k==='factory'?26:12,id)
+   else if(['kino','gastro','fish','dacha','kvas','pivo','riga','petrop','admir','hermit','kazan','sphinx'].includes(k)&&o.t[p]!==wk())cons(...o.e,7,id);else if(['lib','school','factory','vsad','avrora','spas'].includes(k)&&o.t[p]!==1)cons(...o.e,k==='factory'?26:12,id)
    else if(k==='town'){const t=S.towns[o.dd];if(t.owner===p){const g=armyV(t.gar),z=war.find(z=>z.v>g*1.1&&Math.hypot(z.q.x-o.e[0],z.q.y-o.e[1])<12);if(z&&me+g>z.v)cons(...o.e,60,id);else if(g>me*.25)cons(...o.e,30*Math.min(2,g/me+.4),id)}else if(S.st[p][t.owner]==='war'&&(S.day>14||!townsOf(p).length)&&armyV(t.gar)*[1.3,1.6,1.8][t.b.fence||0]<me)cons(...o.e,70,id)}}
   for(const q of S.heroes)if(q.i!==p&&!q.down&&S.players[q.i].alive&&S.st[p][q.i]==='war'&&(S.day>10||!S.players[q.i].human)&&armyV(q.army,q)*1.25<me)cons(q.x,q.y,townsOf(p).some(t=>Math.hypot(townObj(t).e[0]-q.x,townObj(t).e[1]-q.y)<14)?70:40,'h'+q.i);
   if(!best)break;const path=T.to(best.x,best.y);if(!path||!path.length){bad.add(best.id);continue}

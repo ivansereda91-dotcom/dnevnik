@@ -1,6 +1,6 @@
 # Район на район
 
-Пошаговая игра про московские районы 90-х: одиночная, с одного телефона и по сети. Адрес: https://raion.ivansereda.fr
+Пошаговая игра про районы Москвы и Петербурга 90-х: одиночная, с одного телефона и по сети. Адрес: https://raion.ivansereda.fr
 
 Установка: `git clone -b raion --single-branch https://github.com/ivansereda91-dotcom/dnevnik /opt/raion && bash /opt/raion/setup.sh`
 

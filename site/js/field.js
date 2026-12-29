@@ -7,7 +7,7 @@ function fobst(g,k,x,y,n,siege){const m=k==='fence'?'fence'+(siege>1?2:1):FOBS[F
 function field3(cv,sc,ox,oy,siege,A,B){
  const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d'),W=SEA==='win',Q=PAL[SEA];
  const h=A.h||B.h||{x:20,y:20},ti=siege?S.towns.filter(t=>t.owner===B.p||B.p<0).sort((a,b)=>Math.hypot(S.objs[a.i].x-h.x,S.objs[a.i].y-h.y)-Math.hypot(S.objs[b.i].x-h.x,S.objs[b.i].y-h.y))[0]:null;
- const wood=ti?ti.i===3:isSouth(h.x|0,h.y|0),riv=!ti&&Math.abs(h.y-riverY(h.x))<6;Field.ter=wood?'wood':'city';const r=rngOf((h.x|0)*31+(h.y|0)*7+3);
+ const wood=ti?ti.i===3:isSouth(h.x|0,h.y|0),riv=!ti&&(CITY==='spb'?nearWat(h.x|0,h.y|0,4):Math.abs(h.y-riverY(h.x))<6);Field.ter=wood?'wood':'city';const r=rngOf((h.x|0)*31+(h.y|0)*7+3);
  const x0=-ox/sc,y0=-oy/sc,x1=(cv.width-ox)/sc,y1=(cv.height-oy)/sc,Z=1.5,B1=1.04,HOR=126;
  const at=(k,px,py,z=Z,w=1,d=1,s=null)=>{s=s||yspr(k);if(s)g.drawImage(s.c,px-(w-d)*16*z+s.x*z,py-(w+d)*16*z+s.y*z,s.w*z,s.h*z)}; // px,py: передний угол по центру основания
  g.setTransform(sc,0,0,sc,ox,oy);
